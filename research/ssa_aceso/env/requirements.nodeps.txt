@@ -1,0 +1,2 @@
+# installed with: pip install --no-deps --ignore-requires-python --require-hashes -r requirements.nodeps.txt
+alphagenome-pytorch==0.3.1 --hash=sha256:0a9530b4d326c6a359df0f8faed4073208fba04a2fecb7c38573591556ad83cb

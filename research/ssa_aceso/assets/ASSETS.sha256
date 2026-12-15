@@ -1,0 +1,4 @@
+# generated 2026-12-13T15:50:34-0800 on sh04-18n32.int by fetch_assets.sh
+8c1cde573ba9f462e8aa91fd9c6e13ea6bd004857c429932d6c64db386e13595  hf:gtca/alphagenome_pytorch@b01c0ffa73e07c053491f3b5ea8bcf67d93b9920/model_all_folds.safetensors
+db16cb4633191754f1d9cc70e73d2a1f60d03fdf62bcf4902a31a4717a3d2de7  genome/mm10/mm10.fa
+git  scooby-dbfe6cd dbfe6cd150d018d46a6d24ffa0406d7f2e89b471

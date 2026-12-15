@@ -53,3 +53,8 @@ epione_guide/tutorials/**/galaxy_cutrun_demo/
 epione_guide/tutorials/**/heme_footprint/
 epione_guide/tutorials/**/label_transfer/
 lightning_logs/
+
+# research/ssa_aceso: run outputs and env build artefacts never go in git
+research/ssa_aceso/**/runs/
+research/ssa_aceso/**/logs/
+research/ssa_aceso/env/freeze.last.txt

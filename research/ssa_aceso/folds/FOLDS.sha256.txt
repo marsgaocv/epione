@@ -1,0 +1,6 @@
+grid windows 11695 in 846 blocks; original fold3 1473 windows = 106 whole blocks
+independent split (seed 0): train 8777 (original 8,749), val fold4 1445, test fold3 1473 (= original)
+windows per fold: {'fold0': 1469, 'fold1': 1454, 'fold2': 1464, 'fold3': 1473, 'fold4': 1445, 'fold5': 1473, 'fold6': 1459, 'fold7': 1458}
+eval_fold3: 1473 original fold-3 windows as 'fold4' + 16 filler 'fold0' windows
+79c4a469f43d552f8d2816d55cabd9b1429d93e6b50b2a046153698b61e6ec7d eval_fold3.bed
+b325ebc8ce3e89334728d80ef4a6953ef62ce5d26f1ceb335354127dcccde7fd aceso_mm10_folds_seed0.bed
