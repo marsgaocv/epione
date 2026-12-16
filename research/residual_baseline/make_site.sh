@@ -24,4 +24,10 @@ if [[ ! -f "$SITE/paper/fig3/results/t1/obs_gse280587.npz" ]]; then
     cp -n "$tmp/project/paper/fig3/results/t0/gse280587_peaks.bed" "$SITE/paper/fig3/results/t0/"
     rm -rf "$tmp"
 fi
+if [[ ! -f "$SITE/paper/fig3/results/t0/gse280587_thinned_r0.npy" ]]; then   # R1 tier-b predictions: cohort states
+    tmp="$(mktemp -d "$ACESO_WORK/.extract.XXXX")"
+    tar -xf "$TAR" -C "$tmp" ./project/paper/fig3/results/t0/gse280587_cells.tsv ./project/paper/fig3/results/t0/gse280587_thinned_r0.npy
+    cp -n "$tmp/project/paper/fig3/results/t0/"gse280587_{cells.tsv,thinned_r0.npy} "$SITE/paper/fig3/results/t0/"
+    rm -rf "$tmp"
+fi
 echo "site $SITE ready:"; ls "$SITE/paper/fig3/results/t1"

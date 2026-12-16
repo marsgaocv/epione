@@ -30,3 +30,26 @@ and the gap between them points the same way.
 **Limits.**
 - 3 windows only.
 - ACESO was trained to predict the full profile, not the residual, so this does not test a residual-trained model.
+
+## R1 quick run: residual-trained decoder, 500 steps (job 55984924, L40S, 3 h 14 min)
+Validation is the original fold 3: the same 32 windows × 64 cells as E1, so the rows below are paired.
+Init: ACESO stage-A best. Speed 22.8 s/step. GPU utilisation 98–100% (GPU-bound; data loading is not the limit).
+
+| model | val_pearson_log | per_cell | spec_r |
+|---|---|---|---|
+| ACESO stage-A best (E1, job 55770299) | 0.1561 | 0.1539 | 0.0568 |
+| leave-one-out type baseline alone (R1 step 0) | 0.1568 | 0.1553 | 0.0598 |
+| R1 step 125 | 0.1637 | 0.1615 | 0.0687 |
+| R1 step 250 | 0.1639 | 0.1618 | 0.0691 |
+| R1 step 375 | 0.1642 | 0.1619 | 0.0682 |
+| R1 step 500 | **0.1645** | 0.1621 | 0.0682 |
+
+**Reading.**
+- The trained residual beats both the baseline and ACESO on the same windows: val r +0.008, spec_r +0.009 to +0.011.
+- Most of the gain arrives by step 125. Afterwards val r rises slowly.
+
+**Caveats.**
+- No confidence interval: one sample of 32 windows.
+- val_pearson_log is not depth-normalised, so part of the gain may be per-cell depth, which the baseline lacks.
+  The depth-normalised Fig 3 metrics (SC/PB on tier b) are needed to tell shape gains from depth gains.
+- On these windows the type baseline alone already equals ACESO.

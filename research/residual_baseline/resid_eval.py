@@ -22,7 +22,9 @@ import numpy as np, pandas as pd, scipy.sparse as sp
 from scipy import stats
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--pred", default="pred_ag32_scooby_axesw_s4000_gpu")
+ap.add_argument("--pred", default="pred_ag32_scooby_axesw_s4000_gpu", help="the ACESO row (also used for comb_*)")
+ap.add_argument("--extra", default="", help="more sequence-model rows: name=pred_dir,... (e.g. r1=pred_r1_quick)")
+ap.add_argument("--no-comb", action="store_true", help="skip the post-hoc comb_log / comb_add rows")
 ap.add_argument("--windows", default="available", help="'available' = every window with a prediction file, or wids")
 ap.add_argument("--boot", type=int, default=200)
 ap.add_argument("--out", required=True)
@@ -35,7 +37,10 @@ t_start = time.time()
 
 W = pd.read_csv(f"{T1}/windows.tsv", sep="\t")
 P = f"{T1}/{a.pred}"
+EXTRA = dict(kv.split("=", 1) for kv in a.extra.split(",") if kv)
 avail = {f[:-4] for f in os.listdir(P) if f.endswith(".npz")}
+for _d in EXTRA.values():
+    avail &= {f[:-4] for f in os.listdir(f"{T1}/{_d}") if f.endswith(".npz")}
 want = avail if a.windows == "available" else set(a.windows.split(","))
 assert want <= avail, f"missing predictions: {sorted(want - avail)}"
 pk = pd.read_csv(f"{T0}/gse280587_peaks.bed", sep="\t", header=None, names=["chrom", "start", "end"])
@@ -115,6 +120,13 @@ for i in ws:
     Ls.append(d[f"R_{COH}_thinned"]); Ts += d[f"T_{COH}_thinned"]
 L_ac = np.hstack(Ls).astype(np.float64)
 preds = {"aceso": (L_ac, Ts)}
+for nm, dname in EXTRA.items():
+    Le, Te = [], np.zeros(len(cells))
+    for i in ws:
+        d = np.load(f"{T1}/{dname}/{W.wid[i]}.npz")
+        assert (d[f"idx_{COH}"] == R.pidx[R.wid == W.wid[i]].to_numpy()).all(), f"region order differs in {dname}/{W.wid[i]}"
+        Le.append(d[f"R_{COH}_thinned"]); Te += d[f"T_{COH}_thinned"]
+    preds[nm] = (np.hstack(Le).astype(np.float64), Te)
 
 # type_mean (reference/t2_metrics.py definition)
 Xtr = sp.load_npz(f"{T1}/obs_gse205117_train.npz").tocsr()
@@ -137,8 +149,9 @@ for t in np.unique(lab_all):
     res_log[ix] = np.log(share[ix]) - np.log(abar)
     res_add[ix] = share[ix] - abar
 ones = np.where(np.isfinite(q[:, 0]), 1.0, np.nan)
-preds["comb_log"] = (q * np.exp(res_log), ones)
-preds["comb_add"] = (np.maximum(q + res_add, 0) + 1e-12, ones)
+if not a.no_comb:
+    preds["comb_log"] = (q * np.exp(res_log), ones)
+    preds["comb_add"] = (np.maximum(q + res_add, 0) + 1e-12, ones)
 print(f"windows {len(ws)}, regions {len(R)}, cells {len(cells)}, types with a reference {sum(t in prof for t in np.unique(lab_all))}"
       f"/{len(np.unique(lab_all))}; comb_add clipped at 0: {float(np.mean(q + res_add < 0)):.4f} of entries", flush=True)
 
@@ -188,7 +201,7 @@ for sname, smask in strata.items():
                              n_cells=len(cmm), n_regions=len(R), n_types=len(types)))
         print(sname, m, {k: round(x[0], 4) if np.isfinite(x[0]) else None for k, x in res.items()}, flush=True)
     # paired per-cell SC1/SC2 differences on the common cells
-    for mA in ("comb_log", "comb_add", "aceso"):
+    for mA in [m for m in preds if m != "type_mean"]:
         for ref in ("type_mean", "aceso"):
             if mA == ref:
                 continue
