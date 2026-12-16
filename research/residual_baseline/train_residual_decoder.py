@@ -1,5 +1,5 @@
 """RESIDUAL VARIANT (research/residual_baseline, R1). A copy of research/ssa_aceso/reference/train_aceso_decoder.py
-with these changes only (search for "R1:"):
+with these changes only (search for "R1:", "R2:" and "R3:"):
   - every item also carries a per-cell baseline b_c [bins]: the mean scaled insertion profile of the OTHER cells of
     c's cell type in the same window (leave-one-out; type sums and the item's targets come from one pseudobulk call);
   - the prediction is mu = b_c * softplus(f) / ln 2, f = the scooby read-out on the AlphaGenome trunk, i.e.
@@ -202,6 +202,15 @@ ap.add_argument("--within-frac", type=float, default=0.5)
 ap.add_argument("--within-pool", type=int, default=32)
 ap.add_argument("--within-min-cells", type=int, default=32)
 ap.add_argument("--init-from", default=None)
+ap.add_argument("--prior", choices=["type", "knn"], default="type",
+                help="R3: residual baseline = leave-one-out type mean (R1) or the mean of the --prior-k nearest "
+                     "reference-pool cells by cosine similarity of the cell state (the cell itself excluded)")
+ap.add_argument("--prior-k", type=int, default=30)
+ap.add_argument("--prior-pool", default="E7.5_rep1,E7.75_rep1,E8.0_rep1,E8.0_rep2,E8.5_rep1,E8.75_rep1",
+                help="R3: samples whose cells form the kNN pool (= cells_gse205117_train.tsv, the tier-b reference)")
+ap.add_argument("--fresh-cellstate", action="store_true",
+                help="R2: with --init-from, cell_state_to_conv tensors whose shape differs from the checkpoint (another "
+                     "embedding dimension, e.g. the 30-d scVI latent) keep their fresh initialisation; the trunk loads")
 ap.add_argument("--save-every", type=int, default=0)
 a = ap.parse_args()
 if a.limoe_weight > 0:          # the bias cancels a shared preference in the dense weights: a confound under
@@ -347,6 +356,24 @@ assert a.decoder == "scooby" and a.within_weight == 0 and a.cfg_drop == 0, "R1 s
 CT = cells.celltype.astype(str).to_numpy()
 TYPE_MEMBERS = {t: np.flatnonzero(CT == t) for t in np.unique(CT)}
 ALL_CELLS = np.arange(len(CT))
+KNN = None
+if a.prior == "knn":                                               # R3: state-dependent prior
+    pool = np.flatnonzero(cells["sample"].isin(a.prior_pool.split(",")).to_numpy())
+    assert len(pool) > a.prior_k
+    En = E / np.maximum(np.linalg.norm(E, axis=1, keepdims=True), 1e-12)
+    Ep = torch.from_numpy(En[pool]).cuda()
+    KNN = np.empty((len(E), a.prior_k), np.int64)
+    for s0 in range(0, len(E), 4096):
+        sim = torch.from_numpy(En[s0:s0 + 4096]).cuda() @ Ep.T
+        rows = torch.arange(s0, min(s0 + 4096, len(E)), device=sim.device)
+        selfcol = torch.searchsorted(torch.from_numpy(pool).cuda(), rows)          # exclude the cell itself
+        isself = (selfcol < len(pool)) & (torch.from_numpy(pool).cuda()[selfcol.clamp_max(len(pool) - 1)] == rows)
+        sim[isself.nonzero()[:, 0], selfcol[isself]] = -2.0
+        KNN[s0:s0 + 4096] = pool[sim.topk(a.prior_k, dim=1).indices.cpu().numpy()]
+    del Ep
+    same = np.mean(CT[KNN] == CT[:, None])
+    print(f"R3: kNN prior, k={a.prior_k}, pool {len(pool)} cells ({a.prior_pool}); neighbours sharing the cell's type "
+          f"{same:.3f}; self excluded", flush=True)
 
 
 class ResidualDataset(sb.ScoobyATACDataset):
@@ -365,14 +392,19 @@ class ResidualDataset(sb.ScoobyATACDataset):
         if seq:
             onehot[fs - i_start: fs - i_start + len(seq)] = _onehot(seq)
         cells_ = rng.choice(self.reader.n_cells, size=self.cell_sample_size)
-        types = sorted({CT[c] for c in cells_})
-        groups = [np.append(self.neighbors[c].nonzero()[1], c) for c in cells_] + \
-                 [TYPE_MEMBERS[t] if len(TYPE_MEMBERS[t]) > 1 else ALL_CELLS for t in types]
-        pb = self.reader.pseudobulk(chrom, t_start, t_end, groups, bin_size=self.bin_size, scale=self.scale)
-        targets, tsum = pb[:len(cells_)], dict(zip(types, pb[len(cells_):]))
-        base = np.stack([(tsum[CT[c]] - targets[j]) / (max(len(TYPE_MEMBERS[CT[c]]), 2) - 1)
-                         if len(TYPE_MEMBERS[CT[c]]) > 1 else (tsum[CT[c]] - targets[j]) / (len(CT) - 1)
-                         for j, c in enumerate(cells_)])
+        if KNN is not None:                                        # R3: kNN prior (self already excluded)
+            groups = [np.append(self.neighbors[c].nonzero()[1], c) for c in cells_] + [KNN[c] for c in cells_]
+            pb = self.reader.pseudobulk(chrom, t_start, t_end, groups, bin_size=self.bin_size, scale=self.scale)
+            targets, base = pb[:len(cells_)], pb[len(cells_):] / KNN.shape[1]
+        else:
+            types = sorted({CT[c] for c in cells_})
+            groups = [np.append(self.neighbors[c].nonzero()[1], c) for c in cells_] + \
+                     [TYPE_MEMBERS[t] if len(TYPE_MEMBERS[t]) > 1 else ALL_CELLS for t in types]
+            pb = self.reader.pseudobulk(chrom, t_start, t_end, groups, bin_size=self.bin_size, scale=self.scale)
+            targets, tsum = pb[:len(cells_)], dict(zip(types, pb[len(cells_):]))
+            base = np.stack([(tsum[CT[c]] - targets[j]) / (max(len(TYPE_MEMBERS[CT[c]]), 2) - 1)
+                             if len(TYPE_MEMBERS[CT[c]]) > 1 else (tsum[CT[c]] - targets[j]) / (len(CT) - 1)
+                             for j, c in enumerate(cells_)])
         emb_ = self.embedding[cells_]
         rc = False
         if self.rc_aug and bool(rng.integers(0, 2)):
@@ -470,9 +502,17 @@ if a.init_from and not a.resume:                                   # fine-tune f
         k_old = int(ck["molora"].get("experts", a.experts))
         st = grow_experts_state_dict(st, model)
         print(f"grow experts: {k_old} -> {a.experts}; new expert j starts as a copy of old expert j % {k_old}", flush=True)
+    fresh = set()
+    if a.fresh_cellstate:                                          # R2: embedding-dimension change
+        ms = model.state_dict()
+        fresh = {k for k in list(st) if "cell_state_to_conv." in k and k in ms and st[k].shape != ms[k].shape}
+        assert fresh, "--fresh-cellstate: no shape-mismatched cell_state_to_conv tensor"
+        for k in fresh:
+            del st[k]
+        print(f"R2: fresh cell_state_to_conv tensors (shape differs from the checkpoint): {sorted(fresh)}", flush=True)
     res = model.load_state_dict(st, strict=False)
     trainable = {n for n, p in model.named_parameters() if p.requires_grad}
-    new_deep = set()
+    new_deep = set(fresh)
     if a.decoder == "molora" and getattr(model, "deep", False):
         # the lower-trunk adapters do not exist in the shallow warm-start checkpoint; they are zero-initialised
         # (expert_locon_up / expert_lora_B = 0), so step 0 still reproduces the warm-start model exactly

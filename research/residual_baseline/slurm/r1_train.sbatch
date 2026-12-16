@@ -16,10 +16,17 @@ source ./common.sh
 MODE="${MODE:-quick}"
 EMB="$ACESO_SITE/gse205117/scgpt/stage1_ft160k_mixed/embedding.parquet"
 INIT="$ACESO_WEIGHTS/aceso_sparse/decoder_ag_scooby_ft160k_mixed.best.pt"
-BACKBONE=alphagenome
+BACKBONE=alphagenome; EXTRA=()
 if [[ $MODE == borzoi ]]; then                     # R1 recipe on the Borzoi trunk (AlphaGenome-vs-Borzoi control)
     BACKBONE=borzoi; INIT="$ACESO_SITE/gse205117/scooby/runs/stage2_ft160k_mixed/last.pt"   # step 40,000, has BN stats
     OUT="$RB_OUT/r1_borzoi"; STEPS=(--max-steps 500 --warmup 50 --eval-every 125 --save-every 125 --val-seqs 32 --auto-resume)
+elif [[ $MODE == scooby ]]; then                     # R2: Scooby (RNA-only scVI, refit) + residual, same trunk/recipe as r1_borzoi
+    BACKBONE=borzoi; INIT="$ACESO_SITE/gse205117/scooby/runs/stage2_ft160k_mixed/last.pt"
+    EMB="$RB_OUT/scvi_refit/scvi_full.parquet"; EXTRA=(--fresh-cellstate)
+    OUT="$RB_OUT/r2_scooby_resid"; STEPS=(--max-steps 500 --warmup 50 --eval-every 125 --save-every 125 --val-seqs 32 --auto-resume)
+elif [[ $MODE == knn ]]; then                        # R3: kNN prior (30 nearest training-sample cells by ACESO state), Borzoi
+    BACKBONE=borzoi; INIT="$ACESO_SITE/gse205117/scooby/runs/stage2_ft160k_mixed/last.pt"; EXTRA=(--prior knn --prior-k 30)
+    OUT="$RB_OUT/r3_knn_borzoi"; STEPS=(--max-steps 500 --warmup 50 --eval-every 125 --save-every 125 --val-seqs 32 --auto-resume)
 elif [[ $MODE == long ]]; then                       # 2,000 steps (~13 h on L40S): does the gain keep growing?
     OUT="$RB_OUT/r1_long"; STEPS=(--max-steps 2000 --warmup 100 --eval-every 250 --save-every 250 --val-seqs 32 --auto-resume)
 elif [[ $MODE == smoke ]]; then
@@ -30,6 +37,6 @@ fi
 mkdir -p "$OUT"; nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used --format=csv -l 300 > "$OUT/gpu_util.csv" &
 UTIL_PID=$!
 python -I "$RB_DIR/train_residual_decoder.py" --out "$OUT" --backbone "$BACKBONE" --decoder scooby \
-    --embedding "$EMB" --init-from "$INIT" --data-seed 0 --workers 10 "${STEPS[@]}"
+    --embedding "$EMB" --init-from "$INIT" --data-seed 0 --workers 10 "${EXTRA[@]}" "${STEPS[@]}"
 kill $UTIL_PID 2>/dev/null || true
 grep -E '"val_pearson_log"' "$OUT/train.log" || true

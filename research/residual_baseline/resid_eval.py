@@ -13,11 +13,11 @@ Metric definitions are copied from reference/t2_metrics.py (auroc_auprc, pb_metr
 Differences from the paper's harness, by necessity (inputs not in the archive):
   - SC1/SC2/SC3 use every evaluable cell, not the paper's shared subsample list (percell_cells_*.txt missing);
   - SC3 has no split-half ceiling (GSE280587 fragments, hence obs_*_halfA, are not available);
-  - PB3 runs only if pyedger is importable.
+  - PB3 runs only if pyedger is importable ($EPIONE_ROOT/lib_vendor/pyedger_0.2.1, the wheel unzipped).
 So absolute values are not the paper's; rows within one run are compared like for like.
 Outputs: <out>/metrics.tsv, <out>/paired.tsv. Logs carry aggregates only.
 """
-import argparse, os, time
+import argparse, os, sys, time
 import numpy as np, pandas as pd, scipy.sparse as sp
 from scipy import stats
 
@@ -155,6 +155,7 @@ if not a.no_comb:
 print(f"windows {len(ws)}, regions {len(R)}, cells {len(cells)}, types with a reference {sum(t in prof for t in np.unique(lab_all))}"
       f"/{len(np.unique(lab_all))}; comb_add clipped at 0: {float(np.mean(q + res_add < 0)):.4f} of entries", flush=True)
 
+sys.path.insert(0, os.environ.get("EPIONE_ROOT", "") + "/lib_vendor/pyedger_0.2.1")   # as reference/t2_metrics.py
 try:
     import pyedger  # noqa: F401
     HAVE_EDGER = True
@@ -162,6 +163,28 @@ except ImportError:
     HAVE_EDGER = False
     print("pyedger not importable -> PB3 skipped", flush=True)
 
+def dar(counts_pb, meta, types_ok):
+    """verbatim from reference/t2_metrics.py: pyedger QL type-vs-rest per type; -> {type: (keep mask, logFC, FDR)}"""
+    import pyedger as pe
+    out = {}
+    samples = sorted(meta["sample"].unique())
+    for t in types_ok:
+        isT = (meta.type == t).to_numpy().astype(float)
+        design = np.column_stack([np.ones(len(meta))] + [(meta["sample"] == s).to_numpy().astype(float) for s in samples[1:]] + [isT])
+        y = pe.DGEList(pd.DataFrame(counts_pb), group=isT.astype(int))
+        k = np.asarray(pe.filter_by_expr(y, design=design))
+        y = pe.DGEList(pd.DataFrame(counts_pb[k]).reset_index(drop=True), group=isT.astype(int))
+        y = pe.calc_norm_factors(y)
+        fit = pe.glm_ql_fit(y, design=design)
+        con = np.zeros(design.shape[1]); con[-1] = 1
+        tt = pe.top_tags(pe.glm_qlf_test(fit, contrast=con), n=np.inf, sort_by="none")
+        lf = np.full(len(counts_pb), np.nan); fd = np.full(len(counts_pb), np.nan)
+        lf[k], fd[k] = tt["logFC"].to_numpy(), tt["FDR"].to_numpy()
+        out[t] = (k, lf, fd)
+    return out
+
+
+obs_dar_cache = {}
 strata = {"pooled": np.ones(len(cells), bool), "within": cells.stage.isin([7.75, 8.5]).to_numpy(),
           "beyond": (cells.stage == 9.0).to_numpy()}
 rows, paired = [], []
@@ -196,6 +219,27 @@ for sname, smask in strata.items():
         g = np.random.default_rng(0)
         b2 = [pb2(g.integers(0, nk, nk)) for _ in range(a.boot)]
         res["PB2_r_diff"] = (pb2(np.arange(nk)), *np.nanpercentile(b2, [2.5, 97.5])); res["PB2_amplitude"] = (amp, np.nan, np.nan)
+        if HAVE_EDGER:    # PB3 as reference/t2_metrics.py (all cells of the stratum, >= 20 per pseudobulk)
+            meta = pd.DataFrame(dict(sample=cells["sample"].to_numpy()[cmm], type=lab))
+            pbk = meta.groupby(["sample", "type"]).size()
+            okT = [t for t in types if (pbk.xs(t, level="type") >= 20).sum() >= 2] if len(pbk) else []
+            keys = [k for k in pbk.index if pbk[k] >= 20]
+            pbm = pd.DataFrame(keys, columns=["sample", "type"])
+            pbc = lambda M: np.stack([M[(meta["sample"] == s_).to_numpy() & (meta.type == t_).to_numpy()].sum(0) for s_, t_ in keys], 1)
+            if okT:
+                if sname not in obs_dar_cache:
+                    obs_dar_cache[sname] = dar(np.round(pbc(o)), pbm, okT)
+                od, pd_ = obs_dar_cache[sname], dar(pbc(mu), pbm, okT)
+                LFo, LFp, au = [], [], []
+                for t in okT:
+                    ko, lo, fo = od[t]; kp, lp, _ = pd_[t]; both = ko & kp
+                    LFo.append(lo[both]); LFp.append(lp[both])
+                    pos = (fo[both] < 0.05) & (lo[both] >= 1)
+                    if pos.sum() >= 5 and (~pos).sum() >= 5:
+                        au.append((stats.rankdata(lp[both])[pos].sum() - pos.sum() * (pos.sum() + 1) / 2) / (pos.sum() * (~pos).sum()))
+                res["PB3_dar_logfc_r"] = (float(stats.pearsonr(np.concatenate(LFp), np.concatenate(LFo))[0]), np.nan, np.nan)
+                res["PB3_dar_auroc"] = (float(np.mean(au)) if au else np.nan, np.nan, np.nan)
+                res["PB3_n_types"] = (float(len(okT)), np.nan, np.nan)
         for k, (val, lo, hi) in res.items():
             rows.append(dict(stratum=sname, method=m, metric=k, value=val, lo=lo, hi=hi,
                              n_cells=len(cmm), n_regions=len(R), n_types=len(types)))

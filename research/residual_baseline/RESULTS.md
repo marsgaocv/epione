@@ -111,3 +111,39 @@ Speed: AlphaGenome 22.8 s/step, Borzoi 1.1 s/step (10 min for 500 steps).
 - The gain over ACESO and Scooby comes entirely from the residual framing (type baseline + learned correction), not
   from the AlphaGenome trunk.
 - At equal accuracy Borzoi is about 20× cheaper per step. Further R1 experiments can run on Borzoi.
+
+## R2 (2026-12-16): Scooby + residual, panel-only labels, reference-only baselines, and the full metric set
+New metrics: PB3 (pyedger 0.2.1 vendored), R3 within-type stage DAR (`extra/t5_within_stage_t2.py`, T2 only) and
+heart-segment DAR (`reference/t3_segment_dar.py --cohort gse280587`). Every row uses the Borzoi trunk unless named
+otherwise; the residual rows use the r1 recipe (500 steps).
+- `r2_scooby_resid`: the paper's RNA-only scVI refit (`scooby_rna/scvi_refit.py`; 634/1000 panel genes in the model, as
+  in the paper) + residual. Validation r 0.1637 (r1_borzoi 0.164).
+- `*_panellab`: the residual baseline is looked up by panel-only labels (kNN on the scVI latent of thinned reference
+  cells). These agree with the cohort's full-transcriptome labels for 68% of cells.
+- `bl_*`: no model. `bl_type` = type mean; `bl_typestage` = type x nearest reference stage (2,665/9,000 cells fell back
+  to the type mean); `bl_knn30` = mean of the 30 nearest training cells by ACESO state (panel input only).
+
+Tier b, pooled:
+
+| row | PB1 | PB2 | PB3 r | SC1 | SC2 | SC3 | R3 within r (slope) | R3 beyond r | seg A-V r |
+|---|---|---|---|---|---|---|---|---|---|
+| aceso (paper row) | 0.787 | 0.393 | 0.559 | 0.832 | 0.347 | 0.015 | 0.318 (0.058) | 0.204 | 0.085 |
+| bz (plain Borzoi) | 0.784 | 0.397 | 0.571 | 0.831 | 0.350 | 0.017 | 0.307 (0.051) | 0.179 | 0.130 |
+| type_mean / bl_type | 0.813 | 0.464 | 0.655 | 0.847 | 0.365 | – | 0.032 (0.000) | -0.026 | -0.018 |
+| bl_typestage | 0.797 | 0.445 | 0.606 | 0.845 | 0.363 | 0.008 | 0.088 | 0.200 | 0.099 |
+| bl_knn30 | 0.811 | 0.446 | 0.625 | 0.820 | 0.339 | 0.012 | **0.351 (0.103)** | 0.173 | **0.268** |
+| r1_borzoi (ACESO z + resid) | 0.824 | 0.483 | 0.668 | 0.847 | 0.364 | 0.014 | 0.194 (0.006) | 0.164 | 0.064 |
+| r2_scooby_resid (scVI + resid) | 0.823 | 0.480 | 0.660 | 0.847 | 0.365 | 0.014 | 0.227 (0.008) | 0.103 | 0.203 |
+| r1_borzoi_panellab | **0.832** | **0.497** | **0.680** | 0.843 | 0.359 | 0.012 | 0.350 (0.058) | 0.178 | 0.045 |
+| r2_scooby_resid_panellab | 0.831 | 0.496 | 0.676 | 0.843 | 0.359 | 0.012 | **0.362 (0.060)** | 0.156 | 0.061 |
+
+Reading:
+- The type-mean residual buys PB1/PB2/PB3 at the cost of R3. A single stage-pooled baseline per type cancels in
+  any within-type contrast, and the learned residual stays small (slope 0.006 vs 0.058).
+- Scooby (scVI) + residual equals ACESO + residual on PB and is no worse within type. The ACESO encoder shows no
+  advantage under the residual framing.
+- The kNN30 baseline alone has the best R3 within (0.351) and the best segment A-V (0.268), but lower PB and SC1.
+- Panel-label lookup gives the best PB and recovers R3 (0.35–0.36). Its labels vary with stage and state within a given
+  type, so it acts like a soft, state-dependent baseline. It uses panel information only.
+- Segment DAR on this 10-pseudobulk subsample is noisy (most CIs cross 0). OFT-V is near zero for every row.
+- Next: train the residual on a state-dependent baseline (kNN in the cell-state space), aiming to keep PB and gain R3.

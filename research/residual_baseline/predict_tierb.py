@@ -6,7 +6,7 @@ are the same as there; the output format is the same (pred_<name>/<wid>.npz with
 --residual: rates are multiplied per 32 bp bin by the cell's type baseline / ln 2 (train_residual_decoder.py). The
 baseline is the mean scaled (x 0.05) insertion profile per GSE205117 training-sample cell of the type
 (obs_gse205117_train.npz, the type_mean source), floored as in training.
-  python predict_tierb.py --ckpt <path> --name r1_quick [--residual] [--shard i/n]
+  python predict_tierb.py --ckpt <path> --name r1_quick [--residual] [--shard i/n] [--z states.npy] [--labels t.tsv]
 """
 import argparse, math, os, sys, time
 import numpy as np, pandas as pd, scipy.sparse as sp, torch
@@ -21,6 +21,15 @@ ap.add_argument("--name", required=True)
 ap.add_argument("--residual", action="store_true")
 ap.add_argument("--shard", default="0/1")
 ap.add_argument("--chunk", type=int, default=2048)
+ap.add_argument("--prior", choices=["type", "knn"], default="type",
+                help="R3: with --residual, baseline = type mean or the mean of the --prior-k nearest reference cells "
+                     "(cosine on the cell state: cohort --z / ACESO thinned states vs --prior-embedding rows)")
+ap.add_argument("--prior-k", type=int, default=30)
+ap.add_argument("--prior-embedding", default=None, help="R3: parquet with the reference cells' states (training input)")
+ap.add_argument("--z", default=None, help="R2: cohort cell states (.npy, results/t1/cells_gse280587.tsv order) instead of "
+                                          "the ACESO thinned states, e.g. scooby_rna/z_thinned_scvi.npy")
+ap.add_argument("--labels", default=None, help="R2: cell types used to look up the residual baseline (tsv, index = cell, "
+                                               "column celltype), e.g. the panel-only labels; default = the cohort labels")
 a = ap.parse_args()
 T0, T1 = f"{AM.ROOT}/paper/fig3/results/t0", f"{AM.ROOT}/paper/fig3/results/t1"
 O = f"{T1}/pred_{a.name}"; os.makedirs(O, exist_ok=True)
@@ -33,8 +42,13 @@ pk = pd.read_csv(f"{T0}/gse280587_peaks.bed", sep="\t", header=None, names=["chr
 c8 = pd.read_csv(f"{T1}/cells_gse280587.tsv", sep="\t", index_col=0)
 e8 = pd.read_csv(f"{T0}/gse280587_cells.tsv", sep="\t", index_col=0)
 p8 = pd.Series(np.arange(len(e8)), index=e8.index).reindex(c8.index).to_numpy()
-Z = np.load(f"{T0}/gse280587_thinned_r0.npy")[p8]
+Z = np.load(f"{T0}/gse280587_thinned_r0.npy")[p8] if a.z is None else np.load(a.z).astype(np.float32)
+assert len(Z) == len(c8), (Z.shape, len(c8))
 lab = c8.celltype.astype(str).to_numpy()
+if a.labels:
+    lab = pd.read_csv(a.labels, sep="\t", index_col=0).celltype.reindex(c8.index).astype(str).to_numpy()
+    print(f"baseline labels from {a.labels}: agreement with the cohort labels "
+          f"{(lab == c8.celltype.astype(str).to_numpy()).mean():.3f}", flush=True)
 print(f"cohort gse280587/thinned: {len(Z)} cells, {int(np.isnan(Z[:, 0]).sum())} without input", flush=True)
 
 if a.residual:
@@ -50,9 +64,20 @@ if a.residual:
     n_t = np.asarray(G.sum(1)).ravel()
     BASE = np.asarray((G @ Xtr).todense(), np.float64) * SCALE / n_t[:, None]       # types x global bins
     cell_type = np.array([types.index(t) for t in lab])
+    if a.prior == "knn":                                           # R3: same pool and metric as training
+        emb = pd.read_parquet(a.prior_embedding).set_index("obs_names")
+        Er = np.vstack(emb.loc[trc.index, "embedding"].values).astype(np.float32)
+        nz = lambda M: M / np.maximum(np.linalg.norm(M, axis=1, keepdims=True), 1e-12)
+        Ern, Zqn = nz(Er), nz(np.nan_to_num(Z).astype(np.float32))
+        nn = np.vstack([np.argsort(-(Zqn[s:s + 2048] @ Ern.T), 1)[:, :a.prior_k] for s in range(0, len(Zqn), 2048)])
+        AK = sp.csr_matrix((np.full(nn.size, 1.0 / a.prior_k), (np.repeat(np.arange(len(nn)), a.prior_k), nn.ravel())),
+                           shape=(len(nn), len(trc)))
+        XtrC = Xtr.tocsc()
+        print(f"kNN prior: k={a.prior_k}, pool {len(trc)}; neighbours sharing the cohort label "
+              f"{np.mean(lt[nn] == lab[:, None]):.3f}", flush=True)
 
 AM.MODELS[a.name] = (a.ckpt, a.name, 32)
-model, ck = AM.load(a.name, dev)
+model, ck = AM.load(a.name, dev, emb_dim=Z.shape[1])
 AC = lambda: torch.autocast("cuda", dtype=torch.bfloat16)
 
 
@@ -70,7 +95,9 @@ def readout_regions(embs, Zc, b0, b1, seqd, base_w):
             f = model.forward_convs_on_emb(embs[0], *p).float()[0]
             r = model.forward_convs_on_emb(embs[1], *p).float()[0].flip(0)
         lam = ((f + r) / 2).double() * sd                                  # bins x chunk
-        if bw is not None:
+        if bw is not None and a.prior == "knn":                    # bw: bins x cells
+            lam = lam * bw[:, c0:c0 + a.chunk].double()
+        elif bw is not None:
             lam = lam * bw[:, torch.as_tensor(cell_type[c0:c0 + a.chunk], device=dev)].double()
         cum = torch.cat([torch.zeros(1, lam.shape[1], dtype=lam.dtype, device=lam.device), torch.cumsum(lam, 0)])
         R_.append((cum[tb1] - cum[tb0]).T.float().cpu().numpy()); T_.append(cum[-1].float().cpu().numpy())
@@ -92,7 +119,10 @@ for k, w in W.iterrows():
     reg = pk[(pk.chrom == w.chrom) & (pk.start >= w.start) & (pk.end <= w.end)]
     b0 = ((reg.start.to_numpy() - w.start) // BIN).astype(int)
     b1 = (-(-(reg.end.to_numpy() - w.start) // BIN)).astype(int)
-    base_w = BASE[:, k * NB:(k + 1) * NB].T if a.residual else None
+    if a.residual and a.prior == "knn":
+        base_w = np.asarray((AK @ XtrC[:, k * NB:(k + 1) * NB]).todense()).T * SCALE      # bins x cells
+    else:
+        base_w = BASE[:, k * NB:(k + 1) * NB].T if a.residual else None
     R, T = readout_regions(embs, Z, b0, b1, seqd, base_w)
     np.savez(out + ".tmp.npz", idx_gse280587=reg.index.to_numpy(), R_gse280587_thinned=R, T_gse280587_thinned=T)
     os.replace(out + ".tmp.npz", out)
