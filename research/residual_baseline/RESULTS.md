@@ -88,3 +88,26 @@ The beyond stratum (E9.0, a stage absent from the reference) shows the same: r1 
 ## R1 long run (job 56024260, in progress)
 val_pearson_log at steps 250 / 500 / 750 / 1000: 0.1641 / 0.1637 / 0.1646 / 0.1639. It plateaued by step 250,
 so longer training adds nothing on this metric.
+
+## AlphaGenome vs Borzoi under the same R1 recipe (jobs 56039064 / 56039066 / 56039070)
+The Borzoi trunk is initialised from stage2_ft160k_mixed/last.pt (step 40,000, BN statistics saved, val 0.164).
+The embedding, fold split, steps and residual form are the same as the AlphaGenome run.
+Flashzoi was not used because the env has no flash_attn and its checkpoints lack BN statistics.
+
+| row | trunk | residual | PB1 | PB2 | SC1 | SC2 | SC3 |
+|---|---|---|---|---|---|---|---|
+| aceso (paper row) | AlphaGenome | no | 0.787 | 0.394 | 0.832 | 0.347 | 0.015 |
+| bz (stage2 last) | Borzoi | no | 0.784 | 0.397 | 0.831 | 0.350 | 0.017 |
+| type_mean | – | – | 0.813 | 0.464 | 0.847 | 0.365 | – |
+| r1 | AlphaGenome | yes | 0.824 [0.819, 0.831] | 0.482 [0.474, 0.489] | 0.847 | 0.365 | 0.012 |
+| r1_borzoi | Borzoi | yes | 0.824 [0.819, 0.831] | 0.483 [0.475, 0.490] | 0.847 | 0.364 | 0.014 |
+
+Pooled stratum. The beyond stratum gives the same: r1 0.834 / 0.490 vs r1_borzoi 0.835 / 0.491 on PB1 / PB2.
+On original fold 3, val_pearson_log is 0.1645 (AlphaGenome) vs 0.1648 (Borzoi).
+Speed: AlphaGenome 22.8 s/step, Borzoi 1.1 s/step (10 min for 500 steps).
+
+**Reading.**
+- AlphaGenome and Borzoi are indistinguishable, both without and with the residual form.
+- The gain over ACESO and Scooby comes entirely from the residual framing (type baseline + learned correction), not
+  from the AlphaGenome trunk.
+- At equal accuracy Borzoi is about 20× cheaper per step. Further R1 experiments can run on Borzoi.
