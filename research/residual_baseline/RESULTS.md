@@ -53,3 +53,38 @@ Init: ACESO stage-A best. Speed 22.8 s/step. GPU utilisation 98–100% (GPU-boun
 - val_pearson_log is not depth-normalised, so part of the gain may be per-cell depth, which the baseline lacks.
   The depth-normalised Fig 3 metrics (SC/PB on tier b) are needed to tell shape gains from depth gains.
 - On these windows the type baseline alone already equals ACESO.
+
+## R1 on the paper's tier b: 143 windows, 4,476 peaks, 9,000 GSE280587 cells (jobs 56024230 / 56024243)
+**Harness check.** Our predictions for the published checkpoint match the 3 archived windows: r = 1.00000, median
+relative difference 0.15% (bf16). Our `aceso` and `type_mean` rows reproduce the paper's values: PB1 0.787 / 0.813,
+PB2 0.394 / 0.464, SC1 0.832 / 0.847.
+
+Pooled stratum, 95% bootstrap CIs over peaks (PB) or cells (SC). These metrics are depth-normalised.
+
+| row | SC1 AUROC | SC2 AUPRC | SC3 within r | PB1 | PB2 |
+|---|---|---|---|---|---|
+| aceso (paper row, axesw s4000) | 0.832 | 0.347 | 0.015 | 0.787 [0.780, 0.795] | 0.394 [0.388, 0.400] |
+| acesoA (stage-A best; R1 init) | 0.831 | 0.348 | 0.016 | 0.784 | 0.372 |
+| type_mean | 0.847 | 0.365 | – | 0.813 [0.807, 0.820] | 0.464 [0.457, 0.471] |
+| comb_add (post hoc) | 0.845 | 0.364 | 0.015 | 0.817 | 0.470 |
+| **r1 (residual-trained, 500 steps)** | **0.847** | **0.365** | 0.012 | **0.824 [0.819, 0.831]** | **0.482 [0.474, 0.489]** |
+
+Paired per-cell differences:
+- r1 − type_mean: SC1 +0.0003, SC2 +0.0003 (CIs exclude 0; tiny).
+- r1 − aceso: SC1 +0.014, SC2 +0.015.
+
+The beyond stratum (E9.0, a stage absent from the reference) shows the same: r1 PB1 0.834 vs type_mean 0.827, PB2 0.490 vs 0.476.
+
+**Reading.**
+- R1 is the first row to beat type_mean on the paper's own benchmark.
+  - The gain is at the cell-type pseudobulk level: PB1 +0.011, PB2 +0.018, with essentially non-overlapping CIs on PB2.
+  - It holds for a stage outside the reference.
+- R1 beats the published ACESO by a wide margin: PB2 +0.088.
+- At the single-cell level R1 is only marginally above type_mean.
+- Within-type variation is not learnt: SC3 ≈ 0.01, the same or lower than ACESO.
+- So R1 refines the cell-type profiles (sequence- and state-aware correction of the reference mean). It does not
+  resolve cells within a type.
+
+## R1 long run (job 56024260, in progress)
+val_pearson_log at steps 250 / 500 / 750 / 1000: 0.1641 / 0.1637 / 0.1646 / 0.1639. It plateaued by step 250,
+so longer training adds nothing on this metric.
