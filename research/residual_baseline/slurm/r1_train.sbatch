@@ -1,0 +1,29 @@
+#!/bin/bash
+#SBATCH --job-name=rb-r1-train
+#SBATCH --partition=gpu
+#SBATCH --gpus=1
+#SBATCH --constraint=GPU_SKU:L40S
+#SBATCH --cpus-per-task=12
+#SBATCH --mem=64G
+#SBATCH --time=05:00:00
+#SBATCH --output=../../../../logs/%x.%j.out
+# R1: residual decoder (mu = leave-one-out type baseline x softplus(read-out) / ln 2), trunk adapters initialised
+# from the published ACESO stage-A best, read-out last layer zero-initialised. Validation = original fold 3,
+# the same 32 windows / 64 cells per window as E1 (ACESO stage-A best = 0.1561 there); step 0 = baseline alone.
+#   MODE=smoke: 4 steps, 4 validation windows (pipeline check). MODE=quick (default): 500 steps, validation every 125.
+SITE="$SCRATCH/epione_work/site_r1"
+source ./common.sh
+MODE="${MODE:-quick}"
+EMB="$ACESO_SITE/gse205117/scgpt/stage1_ft160k_mixed/embedding.parquet"
+INIT="$ACESO_WEIGHTS/aceso_sparse/decoder_ag_scooby_ft160k_mixed.best.pt"
+if [[ $MODE == smoke ]]; then
+    OUT="$RB_OUT/r1_smoke_${SLURM_JOB_ID}"; STEPS=(--max-steps 4 --accum 2 --warmup 2 --eval-every 4 --val-seqs 4)
+else
+    OUT="$RB_OUT/r1_quick"; STEPS=(--max-steps 500 --warmup 50 --eval-every 125 --save-every 125 --val-seqs 32 --auto-resume)
+fi
+mkdir -p "$OUT"; nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used --format=csv -l 300 > "$OUT/gpu_util.csv" &
+UTIL_PID=$!
+python -I "$RB_DIR/train_residual_decoder.py" --out "$OUT" --backbone alphagenome --decoder scooby \
+    --embedding "$EMB" --init-from "$INIT" --data-seed 0 --workers 10 "${STEPS[@]}"
+kill $UTIL_PID 2>/dev/null || true
+grep -E '"val_pearson_log"' "$OUT/train.log" || true
