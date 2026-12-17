@@ -28,6 +28,10 @@ ap.add_argument("--prior-k", type=int, default=30)
 ap.add_argument("--prior-embedding", default=None, help="R3: parquet with the reference cells' states (training input)")
 ap.add_argument("--z", default=None, help="R2: cohort cell states (.npy, results/t1/cells_gse280587.tsv order) instead of "
                                           "the ACESO thinned states, e.g. scooby_rna/z_thinned_scvi.npy")
+ap.add_argument("--ctx", default="full",
+                help="C1 context ablation: 'full' (524 kb input); 'flank0' (zero the 163,840 bp flanks, keep the 196,608 bp "
+                     "target); 'tile:<block_bins>:<margin_bp>' (target split into blocks; per block only block +/- margin "
+                     "is kept, the rest N/zero; embeddings spliced per block)")
 ap.add_argument("--labels", default=None, help="R2: cell types used to look up the residual baseline (tsv, index = cell, "
                                                "column celltype), e.g. the panel-only labels; default = the cohort labels")
 a = ap.parse_args()
@@ -106,6 +110,37 @@ def readout_regions(embs, Zc, b0, b1, seqd, base_w):
     return Rr, Tt
 
 
+def _masked(x, keep0, keep1):
+    xm = np.zeros_like(x); xm[max(keep0, 0):min(keep1, len(x))] = x[max(keep0, 0):min(keep1, len(x))]
+    return xm
+
+
+def _bin_axis(e):
+    ax = [i for i, n in enumerate(e.shape) if n == NB]
+    assert len(ax) == 1, f"cannot find the {NB}-bin axis in trunk embeddings {tuple(e.shape)}"
+    return ax[0]
+
+
+def ctx_embeddings(x):
+    """C1: trunk embeddings (fwd, rc) with the input context restricted as --ctx says"""
+    if a.ctx == "full":
+        return AM.seq_embeddings(model, x, dev)
+    if a.ctx == "flank0":
+        return AM.seq_embeddings(model, _masked(x, FL, FL + WIN), dev)
+    _, blk, mg = a.ctx.split(":"); blk, mg = int(blk), int(mg)
+    out = None
+    for j0 in range(0, NB, blk):
+        j1 = min(j0 + blk, NB)
+        e = AM.seq_embeddings(model, _masked(x, FL + j0 * BIN - mg, FL + j1 * BIN + mg), dev)
+        if out is None:
+            out = [t.clone() for t in e]; ax = _bin_axis(out[0])
+        sl_f = [slice(None)] * out[0].ndim; sl_f[ax] = slice(j0, j1)
+        sl_r = [slice(None)] * out[0].ndim; sl_r[ax] = slice(NB - j1, NB - j0)      # rc strand: bin order reversed
+        out[0][tuple(sl_f)] = e[0][tuple(sl_f)]; out[1][tuple(sl_r)] = e[1][tuple(sl_r)]
+    return out
+
+
+print(f"context: {a.ctx}", flush=True)
 t0, nd = time.time(), 0
 for k, w in W.iterrows():
     if k % sn != si:
@@ -115,7 +150,7 @@ for k, w in W.iterrows():
         continue
     x = AM.onehot_window(w.chrom, w.start, w.end)
     seqd = (x[FL:FL + WIN].sum(1) > 0).reshape(NB, BIN).mean(1).astype(np.float32)
-    embs = AM.seq_embeddings(model, x, dev)
+    embs = ctx_embeddings(x)
     reg = pk[(pk.chrom == w.chrom) & (pk.start >= w.start) & (pk.end <= w.end)]
     b0 = ((reg.start.to_numpy() - w.start) // BIN).astype(int)
     b1 = (-(-(reg.end.to_numpy() - w.start) // BIN)).astype(int)

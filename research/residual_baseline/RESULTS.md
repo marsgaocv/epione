@@ -147,3 +147,44 @@ Reading:
   type, so it acts like a soft, state-dependent baseline. It uses panel information only.
 - Segment DAR on this 10-pseudobulk subsample is noisy (most CIs cross 0). OFT-V is near zero for every row.
 - Next: train the residual on a state-dependent baseline (kNN in the cell-state space), aiming to keep PB and gain R3.
+
+## R3 result (jobs 56088157 / 56088165 / 56088167): residual on the kNN (k=30) state prior, Borzoi
+
+| tier b, pooled | PB1 | PB2 r_diff | PB3 logFC r | SC1 | within-type stage DAR r (slope) | seg A-V r |
+|---|---|---|---|---|---|---|
+| r1_borzoi (type prior) | 0.824 | 0.483 | 0.668 | 0.847 | 0.19 (0.006) | – |
+| r3_knn_borzoi | 0.805 | 0.461 | 0.696 | 0.828 | 0.346 (0.110) | 0.210 |
+| bl_knn30 (no model) | 0.811 | 0.446 | 0.625 | 0.820 | 0.351 | 0.268 |
+| type_mean | 0.813 | 0.464 | 0.655 | 0.847 | – | – |
+
+The kNN prior restores within-type stage structure (0.35, slope 0.11) but costs PB1/PB2/SC relative to the type
+prior, and on the within-type metrics it is no better than the kNN lookup with no model at all.
+
+## C1 (2026-12-16): context ablation -- does the trunk use long-range sequence? (jobs 56090161 / 56090168 / 56093736)
+
+predict_tierb.py --ctx: inference-time masking (input set to N) of a model trained with the full 524 kb input.
+flank0 = keep only the 196,608 bp target; tile:512:M = target in 16 kb blocks, each run with only block +/- M kept,
+trunk embeddings spliced per block (both strands). Context per output bin: m32k ~48-80 kb, m8k ~16-32 kb, m2k ~4-20 kb.
+Out: $ACESO_RUNS/residual_baseline/tierb_143win_ctx{,_r1}.
+
+| tier b, pooled | PB1 | PB2 r_diff | PB2 amplitude | PB3 logFC r | SC1 | SC3 |
+|---|---|---|---|---|---|---|
+| r1_borzoi full | 0.8241 | 0.4827 | 0.537 | 0.668 | 0.8471 | 0.0143 |
+| r1 flank0 | 0.8244 | 0.4827 | 0.537 | 0.669 | 0.8471 | 0.0142 |
+| r1 m32k | 0.8248 | 0.4825 | 0.536 | 0.670 | 0.8472 | 0.0143 |
+| r1 m8k | 0.8252 | 0.4823 | 0.534 | 0.672 | 0.8472 | 0.0138 |
+| r1 m2k | 0.8252 | 0.4820 | 0.533 | 0.674 | 0.8472 | 0.0130 |
+| bz_full (plain) | 0.784 | 0.397 | 0.314 | 0.571 | 0.8312 | 0.0172 |
+| bz flank0 | 0.781 | 0.394 | 0.306 | 0.577 | 0.8305 | 0.0173 |
+| bz m32k | 0.780 | 0.390 | 0.289 | 0.576 | 0.8302 | 0.0174 |
+| bz m8k | 0.770 | 0.380 | 0.252 | 0.592 | 0.8277 | 0.0168 |
+| bz m2k | 0.758 | 0.373 | 0.222 | 0.593 | 0.8249 | 0.0161 |
+| type_mean | 0.8133 | 0.4640 | 0.577 | 0.655 | 0.8468 | – |
+
+Same picture in the within/beyond strata. Reading:
+- With the residual (type prior), sequence beyond ~10 kb contributes nothing: every metric moves by <= 0.003.
+- The plain decoder does use 10-100 kb context (PB1 -0.026, PB2 amplitude -0.09 from full to m2k), but what it gets
+  from there is cell-type-level/bulk signal that the type prior supplies directly; all plain rows stay below type_mean.
+- Context beyond the 196 kb target (flank0) is irrelevant for both.
+Consequence for SSA: on this task a long-range trunk has nothing to add; SSA should be developed and evaluated on its
+own long-range tasks, not through ACESO.
