@@ -355,11 +355,10 @@ def main():
         validation = [tuple(t.cuda() for t in item[:5]) for item in cache[256:]]
         evaluate_checkpoints(validation, logs, OUT, scale, film=pilot5)
         record('diagnostics_done', identical_draws=True, identical_initialization=True)
-        if pilot5:
-            return
         import subprocess
+        script = 'compare_p5.py' if pilot5 else 'compare_p3.py'
         with (OUT/'comparison.md').open('w') as report:
-            subprocess.run([sys.executable, 'compare_p3.py', str(OUT)], cwd=OUT.parent,
+            subprocess.run([sys.executable, script, str(OUT)], cwd=OUT.parent,
                            stdout=report, check=True)
 
 
