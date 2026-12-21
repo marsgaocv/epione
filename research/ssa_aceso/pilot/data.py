@@ -33,7 +33,10 @@ class MouseReader(sb.FragmentInsertionReader):
         return self
 
     def window_insertions(self, *args, **kwargs):
-        return sp.vstack([r.window_insertions(*args, **kwargs) for r in self.readers], format='csr')
+        ins = sp.vstack([r.window_insertions(*args, **kwargs) for r in self.readers], format='csr')
+        if getattr(self, 'capture', False):
+            self.last = ins
+        return ins
 
 
 def windows():
@@ -73,3 +76,18 @@ def dataset(out):
     ids = np.stack([ds._get_rng(i).choice(len(cells), size=64) for i in range(len(ds))])
     np.save(out / 'cell_indices.npy', ids)
     return ds, ids
+
+
+def sample_cells(epoch, window_index, n_cells):
+    assert 0 <= window_index < 256
+    return np.random.default_rng((0, epoch, int(window_index))).choice(n_cells, 64, replace=True)
+
+
+def binned_targets(ds):
+    # Same bin sum and scaling as ScoobyATACDataset with no neighbors.
+    ins = ds.reader.last.tocoo()
+    del ds.reader.last
+    targets = sp.csr_matrix((ins.data, (ins.row, ins.col // ds.bin_size)),
+                            shape=(ins.shape[0], ins.shape[1] // ds.bin_size))
+    targets.data *= np.float32(ds.scale)
+    return targets

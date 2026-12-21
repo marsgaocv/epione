@@ -14,7 +14,7 @@ from scooby.utils.utils import poisson_multinomial_torch
 from epione.models import aceso
 from epione.models.aceso._alphagenome import batch_conv
 from adapter import SSA, jaccard, readout
-from data import dataset, SHA
+from data import dataset, SHA, sample_cells, binned_targets
 
 START = int(os.environ['PILOT_START'])
 OUT = Path(sys.argv[1])
@@ -78,6 +78,47 @@ def extract(model, ds, ids, i):
             torch.testing.assert_close(base, model(x, z).float())
     assert h.shape == (1, 1536, 6144) and base.shape == y.shape == (1, 6144, 64)
     return tuple(t.cpu() for t in (h, z, w, logits, y, base))
+
+
+class EpochCells:
+    """Reuse Pilot 1 DNA and evaluation examples. Refresh training inputs together."""
+    def __init__(self, ds, ids, cache, model):
+        first = OUT.parent / 'run-56568719'
+        assert (OUT / 'windows.tsv').read_bytes() == (first / 'windows.tsv').read_bytes()
+        self.fixed = np.load(first / 'cell_indices.npy')
+        np.testing.assert_array_equal(ids, self.fixed)
+        self.ds, self.cache, self.model = ds, cache, model
+        self.targets = []
+        self.epoch = 0
+        self.used = np.full((32,256,64), -1, dtype=np.int32)
+
+    def append(self, i):
+        self.ds.reader.capture = i < 256
+        item = extract(self.model, self.ds, self.fixed, i)
+        self.cache.append(item)
+        if i < 256:
+            targets = binned_targets(self.ds)
+            np.testing.assert_array_equal(targets[self.fixed[i]].toarray().T, item[4][0].numpy())
+            self.targets.append(targets)
+
+    @torch.no_grad()
+    def __getitem__(self, i):
+        cells = sample_cells(self.epoch, i, len(self.ds.embedding))
+        if self.epoch:
+            assert not np.array_equal(cells, self.used[self.epoch-1,i])
+        self.used[self.epoch,i] = cells
+        h = self.cache[i][0].cuda()
+        z = torch.from_numpy(self.ds.embedding[cells])[None].cuda()
+        y = torch.from_numpy(self.targets[i][cells].toarray().T.copy())[None].cuda()
+        with torch.autocast('cuda', dtype=torch.bfloat16):
+            w, b = self.model.forward_cell_embs_only(z)
+            logits = batch_conv(h, w.to(h.dtype), b.to(h.dtype))
+            base = self.model.forward_convs_on_emb(h, w, b).float()
+        return h, z, w, logits, y, base
+
+    def verify_validation(self):
+        for i in range(256,320):
+            np.testing.assert_array_equal(self.cache[i][1][0].numpy(), self.ds.embedding[self.fixed[i]])
 
 
 def initialize():
@@ -148,9 +189,18 @@ def main():
     model = frozen()
     original = fingerprint(model)
     cache = []
+    resample = os.getenv('PILOT2') == '1'
+    train = EpochCells(ds, ids, cache, model) if resample else cache
+
+    def add_window(i):
+        if resample:
+            train.append(i)
+        else:
+            cache.append(extract(model, ds, ids, i))
+
     t = now()
     for i in range(8):
-        cache.append(extract(model, ds, ids, i))
+        add_window(i)
     extract_sec = (now()-t)/8
     shared_peak = peak()
     torch.cuda.reset_peak_memory_stats()
@@ -159,7 +209,7 @@ def main():
     assert all(p.requires_grad for p in net.parameters())
     t = now()
     for n in range(2):
-        value = step(net, opt, cache, range(8), check=n == 0)
+        value = step(net, opt, train, range(8), check=n == 0)
         norms = {k:p.grad.norm().item() for k,p in net.named_parameters()}
         assert norms['alpha'] > 0 and net.alpha.item() != 0
         if n:
@@ -175,13 +225,19 @@ def main():
         raise SystemExit('Projected budget exceeded')
     del net, opt
     for i in range(8,320):
-        cache.append(extract(model, ds, ids, i))
+        add_window(i)
         if len(cache)%40 == 0:
             record('cached', windows=len(cache))
     assert fingerprint(model) == original
     shared_peak = max(shared_peak, peak())
     record('frozen_verified', fingerprint=original, shared_peak_gib=shared_peak)
-    # All further steps use detached outputs. Frozen weights cannot be mutated.
+    if resample:
+        # Retain only the original frozen readout for new cell draws.
+        del model.ag
+        readout_hash = fingerprint(model)
+        train.used.fill(-1)  # discard smoke draws
+        record('sampling', seed=0, key=['seed','epoch','window_index'], replace=True,
+               fixed_evaluation='run-56568719', readout_hash=readout_hash)
     del model, ds
     torch.cuda.empty_cache()
     torch.cuda.reset_peak_memory_stats()
@@ -199,12 +255,16 @@ def main():
             if not offset:
                 order = np.random.default_rng((0,(n-1)//32)).permutation(256)
             t = now()
-            value = step(net, opt, cache, order[offset:offset+8])
+            if resample:
+                train.epoch = (n-1)//32
+            value = step(net, opt, train, order[offset:offset+8])
             elapsed += now()-t
             if n%25 == 0:
                 record('train', step=n, loss=value, mean_step_s=elapsed/n)
         if n in STEPS:
             t = now()
+            if resample:
+                train.verify_validation()
             metrics, overlap = evaluate(cache, net, base if n == 0 else None)
             delta = {k:(v-base[k])*(-1 if k.endswith('loss') else 1) for k,v in metrics.items()}
             pct = {k:100*v/abs(base[k]) if base[k] else None for k,v in delta.items()}
@@ -212,6 +272,11 @@ def main():
                    jaccard=overlap, trainable=count, peak_gib=peak(), eval_s=now()-t,
                    mean_step_s=elapsed/n if n else None)
             torch.save(net.state_dict(), OUT / f'ssa-{n}.pt')
+    if resample:
+        assert fingerprint(train.model) == readout_hash
+        assert (train.used[:,:,0] >= 0).sum() == 8000
+        np.save(OUT / 'training_cells.npy', train.used)
+        record('verified', validation_fixed=True, readout_unchanged=True, draws=8000)
     record('done', gpu_hours=now()/3600, peak_gib=max(shared_peak,peak()))
 
 
