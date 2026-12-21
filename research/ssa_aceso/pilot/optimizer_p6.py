@@ -31,7 +31,7 @@ def measure(path, net, opt, n, initial, before=None):
         for name,p in net.named_parameters():
             g = groups[p]
             eps = g['eps']
-            disp = p.double() - initial[name].double()
+            disp = p.double() - initial[name].to(device=p.device, dtype=torch.float64)
             v = ratio = None
             update = 0.
             if n:
