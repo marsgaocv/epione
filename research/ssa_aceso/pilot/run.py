@@ -210,7 +210,9 @@ def main():
     original = fingerprint(model)
     cache = []
     pilot3 = os.getenv('PILOT3') == '1'
-    resample = pilot3 or os.getenv('PILOT2') == '1'
+    pilot4 = os.getenv('PILOT4') == '1'
+    assert not (pilot3 and pilot4)
+    resample = pilot4 or pilot3 or os.getenv('PILOT2') == '1'
     train = EpochCells(ds, ids, cache, model) if resample else cache
 
     def add_window(i):
@@ -227,19 +229,29 @@ def main():
     torch.cuda.reset_peak_memory_stats()
     net, opt = initialize()
     scale = None
-    if pilot3:
+    if pilot3 or pilot4:
         for i in range(8,256):
             add_window(i)
             if len(cache)%40 == 0:
                 record('cached', windows=len(cache))
-        scale = calibrate(net, train)
+        if pilot4:
+            prior = OUT.parent / 'run-56583157'
+            rows = map(json.loads, (prior/'metrics.jsonl').read_text().splitlines())
+            scale = next(r['scale'] for r in rows if r['event']=='calibration')
+            net.dna_only = True
+            record('B-SSA', scale=scale, source=prior.name, eps=1e-6)
+        else:
+            scale = calibrate(net, train)
         net.query_scale = scale
     count = sum(p.numel() for p in net.parameters())
     assert all(p.requires_grad for p in net.parameters())
     t = now()
     for n in range(2):
         value = step(net, opt, train, range(8), check=n == 0)
-        norms = {k:p.grad.norm().item() for k,p in net.named_parameters()}
+        if pilot4:
+            assert net.cell.weight.grad is None
+        norms = {k:p.grad.norm().item() for k,p in net.named_parameters()
+                 if not (pilot4 and k == 'cell.weight')}
         assert norms['alpha'] > 0 and net.alpha.item() != 0
         if n:
             assert min(norms.values()) > 0
@@ -276,8 +288,9 @@ def main():
     torch.cuda.reset_peak_memory_stats()
     net, opt = initialize()
     net.query_scale = scale
-    if pilot3:
-        prior = OUT.parent / 'run-56574081'
+    net.dna_only = pilot4
+    if pilot3 or pilot4:
+        prior = OUT.parent / ('run-56583157' if pilot4 else 'run-56574081')
         initial = torch.load(prior/'ssa-0.pt', map_location='cpu', weights_only=True)
         assert all(torch.equal(p.cpu(),initial[k]) for k,p in net.state_dict().items())
         for name in ('windows.tsv','cell_indices.npy'):
@@ -313,6 +326,11 @@ def main():
         assert (train.used[:,:,0] >= 0).sum() == 8000
         np.save(OUT / 'training_cells.npy', train.used)
         record('verified', validation_fixed=True, readout_unchanged=True, draws=8000)
+    if pilot4:
+        np.testing.assert_array_equal(train.used, np.load(prior/'training_cells.npy'))
+        assert torch.equal(net.cell.weight.detach().cpu(), initial['cell.weight'])
+        record('B-SSA_verified', identical_draws=True, identical_initialization=True,
+               cell_projection_unchanged=True)
     record('done', gpu_hours=now()/3600, peak_gib=max(shared_peak,peak()))
 
     if pilot3:

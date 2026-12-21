@@ -16,8 +16,13 @@ class SSA(nn.Module):
         self.alpha = nn.Parameter(torch.zeros(()))
 
     query_scale = None
+    dna_only = False
 
     def combine(self, d, c):
+        if self.dna_only:
+            # Preserve the same cell-axis layout for attention and the frozen readout.
+            q = self.query_scale * F.normalize(d, dim=-1, eps=1e-6)
+            return q.expand(c.size(0), -1, -1).contiguous()
         if self.query_scale is None:
             return d + c
         return self.query_scale * (F.normalize(d, dim=-1, eps=1e-6)
