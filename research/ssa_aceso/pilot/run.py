@@ -121,13 +121,16 @@ class EpochCells:
             np.testing.assert_array_equal(self.cache[i][1][0].numpy(), self.ds.embedding[self.fixed[i]])
 
 
-def initialize(film=False):
+def initialize(film=False, pilot6=False):
     torch.manual_seed(0)
     net = SSA(film=film).cuda()
+    if pilot6:
+        from optimizer_p6 import adamw
+        return net, adamw(net)
     return net, torch.optim.AdamW(net.parameters(), lr=1e-4)
 
 
-def step(net, opt, cache, indices, check=False):
+def step(net, opt, cache, indices, check=False, first_initial=None):
     net.train()
     opt.zero_grad(set_to_none=True)
     total = 0
@@ -142,6 +145,9 @@ def step(net, opt, cache, indices, check=False):
         (value / 8).backward()
         total += value.detach() / 8
     torch.nn.utils.clip_grad_norm_(net.parameters(), 1., error_if_nonfinite=True)
+    if first_initial is not None:
+        from optimizer_p6 import measure
+        measure(OUT/'optimizer.csv', net, opt, 0, first_initial)
     opt.step()
     return total.item()
 
@@ -211,7 +217,8 @@ def main():
     cache = []
     pilot3 = os.getenv('PILOT3') == '1'
     pilot4 = os.getenv('PILOT4') == '1'
-    pilot5 = os.getenv('PILOT5') == '1'
+    pilot6 = os.getenv('PILOT6') == '1'
+    pilot5 = pilot6 or os.getenv('PILOT5') == '1'
     assert sum((pilot3, pilot4, pilot5)) <= 1
     resample = pilot5 or pilot4 or pilot3 or os.getenv('PILOT2') == '1'
     train = EpochCells(ds, ids, cache, model) if resample else cache
@@ -228,7 +235,7 @@ def main():
     extract_sec = (now()-t)/8
     shared_peak = peak()
     torch.cuda.reset_peak_memory_stats()
-    net, opt = initialize(film=pilot5)
+    net, opt = initialize(film=pilot5, pilot6=pilot6)
     scale = None
     if pilot3 or pilot4 or pilot5:
         for i in range(8,256):
@@ -287,7 +294,7 @@ def main():
     base, _ = evaluate(cache)
     record('baseline', metrics=base, trainable=0, eval_s=now()-t, peak_gib=peak())
     torch.cuda.reset_peak_memory_stats()
-    net, opt = initialize(film=pilot5)
+    net, opt = initialize(film=pilot5, pilot6=pilot6)
     net.query_scale = scale
     net.dna_only = pilot4
     if pilot3 or pilot4 or pilot5:
@@ -299,6 +306,15 @@ def main():
             assert not net.gamma.weight.count_nonzero() and not net.gamma.bias.count_nonzero()
         for name in ('windows.tsv','cell_indices.npy'):
             assert (OUT/name).read_bytes() == (prior/name).read_bytes()
+    if pilot6:
+        from optimizer_p6 import measure
+        prior = OUT.parent / 'run-56589307'
+        initial = torch.load(prior/'ssa-0.pt',map_location='cpu',weights_only=True)
+        assert initial.keys() == state.keys() and all(torch.equal(state[k].cpu(),v) for k,v in initial.items())
+        for name in ('windows.tsv','cell_indices.npy'):
+            assert (OUT/name).read_bytes() == (prior/name).read_bytes()
+        record('adamw', gamma_eps=opt.param_groups[1]['eps'], other_eps=opt.param_groups[0]['eps'],
+               weight_decay=opt.param_groups[0]['weight_decay'], betas=opt.param_groups[0]['betas'])
     elapsed = 0.
     for n in range(1001):
         if now() > 28500:
@@ -310,8 +326,13 @@ def main():
             t = now()
             if resample:
                 train.epoch = (n-1)//32
-            value = step(net, opt, train, order[offset:offset+8])
+            if pilot6 and n in STEPS:
+                before = {k:p.detach().clone() for k,p in net.named_parameters()}
+            value = step(net, opt, train, order[offset:offset+8],
+                         first_initial=initial if pilot6 and n==1 else None)
             elapsed += now()-t
+            if pilot6 and n in STEPS:
+                measure(OUT/'optimizer.csv', net, opt, n, initial, before)
             if n%25 == 0:
                 record('train', step=n, loss=value, mean_step_s=elapsed/n)
         if n in STEPS:
@@ -356,6 +377,8 @@ def main():
         evaluate_checkpoints(validation, logs, OUT, scale, film=pilot5)
         record('diagnostics_done', identical_draws=True, identical_initialization=True)
         import subprocess
+        if pilot6:
+            return
         script = 'compare_p5.py' if pilot5 else 'compare_p3.py'
         with (OUT/'comparison.md').open('w') as report:
             subprocess.run([sys.executable, script, str(OUT)], cwd=OUT.parent,
