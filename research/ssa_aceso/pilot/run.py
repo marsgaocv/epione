@@ -323,6 +323,10 @@ def main():
         validation = [tuple(t.cuda() for t in item[:5]) for item in cache[256:]]
         evaluate_checkpoints(validation, logs, OUT, scale)
         record('diagnostics_done', identical_draws=True, identical_initialization=True)
+        import subprocess
+        with (OUT/'comparison.md').open('w') as report:
+            subprocess.run([sys.executable, 'compare_p3.py', str(OUT)], cwd=OUT.parent,
+                           stdout=report, check=True)
 
 
 if __name__ == '__main__':
