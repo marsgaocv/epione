@@ -5,7 +5,7 @@ from torch.nn import functional as F
 
 
 class SSA(nn.Module):
-    def __init__(self):
+    def __init__(self, film=False):
         super().__init__()
         self.pool = nn.Linear(1536, 1, bias=False)
         self.local = nn.Linear(1536, 64, bias=False)
@@ -15,10 +15,20 @@ class SSA(nn.Module):
         self.out = nn.Linear(64, 1536, bias=False)
         self.alpha = nn.Parameter(torch.zeros(()))
 
+        self.gamma = None
+        if film:
+            self.gamma = nn.Linear(512, 64)
+            nn.init.zeros_(self.gamma.weight)
+            nn.init.zeros_(self.gamma.bias)
+
     query_scale = None
     dna_only = False
 
-    def combine(self, d, c):
+    def combine(self, d, c, embedding=None):
+        if self.gamma is not None:
+            gamma = self.gamma(embedding)[:, None]
+            return self.query_scale * ((1 + gamma) * F.normalize(d, dim=-1, eps=1e-6)
+                                       + F.normalize(c, dim=-1, eps=1e-6))
         if self.dna_only:
             # Preserve the same cell-axis layout for attention and the frozen readout.
             q = self.query_scale * F.normalize(d, dim=-1, eps=1e-6)
@@ -30,7 +40,7 @@ class SSA(nn.Module):
 
     def forward(self, h, z):
         x = h[0].T.float().reshape(-1, 64, 1536)
-        q = self.combine(self.local(x.mean(1))[None], self.cell(z[0].float())[:, None])
+        q = self.combine(self.local(x.mean(1))[None], self.cell(z[0].float())[:, None], z[0].float())
         q = q.unflatten(-1, (4, 16)) * 0.25
         k, v = [proj(x).unflatten(-1, (4, 16)) for proj in (self.key, self.value)]
         pool = self.pool(x).softmax(1).unsqueeze(-1)

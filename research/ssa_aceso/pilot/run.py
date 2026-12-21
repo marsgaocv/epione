@@ -121,9 +121,9 @@ class EpochCells:
             np.testing.assert_array_equal(self.cache[i][1][0].numpy(), self.ds.embedding[self.fixed[i]])
 
 
-def initialize():
+def initialize(film=False):
     torch.manual_seed(0)
-    net = SSA().cuda()
+    net = SSA(film=film).cuda()
     return net, torch.optim.AdamW(net.parameters(), lr=1e-4)
 
 
@@ -211,8 +211,9 @@ def main():
     cache = []
     pilot3 = os.getenv('PILOT3') == '1'
     pilot4 = os.getenv('PILOT4') == '1'
-    assert not (pilot3 and pilot4)
-    resample = pilot4 or pilot3 or os.getenv('PILOT2') == '1'
+    pilot5 = os.getenv('PILOT5') == '1'
+    assert sum((pilot3, pilot4, pilot5)) <= 1
+    resample = pilot5 or pilot4 or pilot3 or os.getenv('PILOT2') == '1'
     train = EpochCells(ds, ids, cache, model) if resample else cache
 
     def add_window(i):
@@ -227,19 +228,19 @@ def main():
     extract_sec = (now()-t)/8
     shared_peak = peak()
     torch.cuda.reset_peak_memory_stats()
-    net, opt = initialize()
+    net, opt = initialize(film=pilot5)
     scale = None
-    if pilot3 or pilot4:
+    if pilot3 or pilot4 or pilot5:
         for i in range(8,256):
             add_window(i)
             if len(cache)%40 == 0:
                 record('cached', windows=len(cache))
-        if pilot4:
+        if pilot4 or pilot5:
             prior = OUT.parent / 'run-56583157'
             rows = map(json.loads, (prior/'metrics.jsonl').read_text().splitlines())
             scale = next(r['scale'] for r in rows if r['event']=='calibration')
-            net.dna_only = True
-            record('B-SSA', scale=scale, source=prior.name, eps=1e-6)
+            net.dna_only = pilot4
+            record('FiLM' if pilot5 else 'B-SSA', scale=scale, source=prior.name, eps=1e-6)
         else:
             scale = calibrate(net, train)
         net.query_scale = scale
@@ -286,13 +287,16 @@ def main():
     base, _ = evaluate(cache)
     record('baseline', metrics=base, trainable=0, eval_s=now()-t, peak_gib=peak())
     torch.cuda.reset_peak_memory_stats()
-    net, opt = initialize()
+    net, opt = initialize(film=pilot5)
     net.query_scale = scale
     net.dna_only = pilot4
-    if pilot3 or pilot4:
-        prior = OUT.parent / ('run-56583157' if pilot4 else 'run-56574081')
+    if pilot3 or pilot4 or pilot5:
+        prior = OUT.parent / ('run-56583157' if pilot4 or pilot5 else 'run-56574081')
         initial = torch.load(prior/'ssa-0.pt', map_location='cpu', weights_only=True)
-        assert all(torch.equal(p.cpu(),initial[k]) for k,p in net.state_dict().items())
+        state = net.state_dict()
+        assert all(torch.equal(state[k].cpu(),p) for k,p in initial.items())
+        if pilot5:
+            assert not net.gamma.weight.count_nonzero() and not net.gamma.bias.count_nonzero()
         for name in ('windows.tsv','cell_indices.npy'):
             assert (OUT/name).read_bytes() == (prior/name).read_bytes()
     elapsed = 0.
@@ -315,6 +319,16 @@ def main():
             if resample:
                 train.verify_validation()
             metrics, overlap = evaluate(cache, net, base if n == 0 else None)
+            if pilot5:
+                with torch.no_grad():
+                    gamma = net.gamma(torch.cat([item[1] for item in cache[256:]]).cuda())
+                    record('gamma', step=n, mean_abs=gamma.abs().mean().item(),
+                           rms=gamma.square().mean().sqrt().item(),
+                           cell_sd=gamma.std(1,unbiased=False).mean().item())
+                if n == 0:
+                    ref = next(r for r in map(json.loads,(prior/'metrics.jsonl').read_text().splitlines())
+                               if r['event']=='ssa' and r['step']==0)
+                    assert metrics == ref['metrics'] and overlap == ref['jaccard']
             delta = {k:(v-base[k])*(-1 if k.endswith('loss') else 1) for k,v in metrics.items()}
             pct = {k:100*v/abs(base[k]) if base[k] else None for k,v in delta.items()}
             record('ssa', step=n, metrics=metrics, gain=delta, gain_pct=pct, alpha=net.alpha.item(),
@@ -333,14 +347,16 @@ def main():
                cell_projection_unchanged=True)
     record('done', gpu_hours=now()/3600, peak_gib=max(shared_peak,peak()))
 
-    if pilot3:
+    if pilot3 or pilot5:
         np.testing.assert_array_equal(train.used, np.load(prior/'training_cells.npy'))
         from diagnose_p2 import evaluate_checkpoints
         rows = [json.loads(line) for line in (OUT/'metrics.jsonl').read_text().splitlines()]
         logs = {r['step']:r for r in rows if r['event']=='ssa'}
         validation = [tuple(t.cuda() for t in item[:5]) for item in cache[256:]]
-        evaluate_checkpoints(validation, logs, OUT, scale)
+        evaluate_checkpoints(validation, logs, OUT, scale, film=pilot5)
         record('diagnostics_done', identical_draws=True, identical_initialization=True)
+        if pilot5:
+            return
         import subprocess
         with (OUT/'comparison.md').open('w') as report:
             subprocess.run([sys.executable, 'compare_p3.py', str(OUT)], cwd=OUT.parent,
