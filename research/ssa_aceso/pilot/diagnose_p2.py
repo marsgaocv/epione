@@ -33,7 +33,12 @@ def diagnose(net, h, z, top):
         heads = q.unflatten(-1,(4,16)) * .25
         return torch.einsum('cbhd,ghd->cbhg', heads, gist).mean(2)
 
-    dna, cell, both = map(score, (d,c,d+c))
+    combined = net.combine(d, c)
+    raw_d, raw_c = d, c
+    if net.query_scale is not None:
+        d = net.query_scale * F.normalize(d, dim=-1, eps=1e-6)
+        c = net.query_scale * F.normalize(c, dim=-1, eps=1e-6)
+    dna, cell, both = map(score, (d,c,combined))
     torch.testing.assert_close(dna+cell, both, atol=2e-5, rtol=2e-5)
     assert torch.equal(both.topk(4).indices, top)
     dt, ct = [s.topk(4).indices.expand_as(top) for s in (dna,cell)]
@@ -47,7 +52,8 @@ def diagnose(net, h, z, top):
     std = lambda t,axis: t.std(axis,unbiased=False).mean()
     return dict(token=x.norm(dim=-1).mean(), block=x.mean(1).norm(dim=-1).mean(),
                 z=z.float().norm(dim=-1).mean(), qdna=d.norm(dim=-1).mean(),
-                qcell=c.norm(dim=-1).mean(), cos_combined=cosine(d+c), cos_cell=cosine(c),
+                qcell=c.norm(dim=-1).mean(), pre_dna=raw_d.norm(dim=-1).mean(), pre_cell=raw_c.norm(dim=-1).mean(),
+                cos_combined=cosine(combined), cos_cell=cosine(c),
                 sd_dna=std(dna,-1), sd_cell=std(cell,-1), sd_total=std(both,-1),
                 sd_across_cells=std(cell,0), sd_centered=std(cell-cell.mean(-1,keepdim=True),0),
                 margin=margin.mean(), pair_sd=std(diff,0),
@@ -85,6 +91,11 @@ def main():
     assert fingerprint(model)==next(r['fingerprint'] for r in rows if r['event']=='frozen_verified')
     cache = [tuple(t.cuda() for t in extract(model,ds,ids,i)[:5]) for i in range(256,320)]
     del model, ds
+    evaluate_checkpoints(cache, logs, P2, None)
+
+
+@torch.no_grad()
+def evaluate_checkpoints(cache, logs, source, scale):
     perms = [torch.tensor(np.random.default_rng((0,i)).permutation(64), device='cuda')
              for i in range(256,320)]
     print('Verified validation manifests and backbone. Cached 64 windows.')
@@ -92,7 +103,8 @@ def main():
     results = {}
     for step in (0,250,500,1000):
         net = SSA()
-        net.load_state_dict(torch.load(P2/f'ssa-{step}.pt',map_location='cpu',weights_only=True))
+        net.query_scale = scale
+        net.load_state_dict(torch.load(source/f'ssa-{step}.pt',map_location='cpu',weights_only=True))
         net.requires_grad_(False).eval().cuda()
         stats, original, shuffled = [], [], []
         for (h,z,w,logits,y),perm in zip(cache,perms):

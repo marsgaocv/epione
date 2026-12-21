@@ -15,9 +15,17 @@ class SSA(nn.Module):
         self.out = nn.Linear(64, 1536, bias=False)
         self.alpha = nn.Parameter(torch.zeros(()))
 
+    query_scale = None
+
+    def combine(self, d, c):
+        if self.query_scale is None:
+            return d + c
+        return self.query_scale * (F.normalize(d, dim=-1, eps=1e-6)
+                                   + F.normalize(c, dim=-1, eps=1e-6))
+
     def forward(self, h, z):
         x = h[0].T.float().reshape(-1, 64, 1536)
-        q = self.local(x.mean(1))[None] + self.cell(z[0].float())[:, None]
+        q = self.combine(self.local(x.mean(1))[None], self.cell(z[0].float())[:, None])
         q = q.unflatten(-1, (4, 16)) * 0.25
         k, v = [proj(x).unflatten(-1, (4, 16)) for proj in (self.key, self.value)]
         pool = self.pool(x).softmax(1).unsqueeze(-1)

@@ -180,6 +180,26 @@ def evaluate(cache, net=None, baseline=None):
     return metrics, torch.stack(overlap).mean().item() if overlap else None
 
 
+@torch.no_grad()
+def calibrate(net, train):
+    # RMS L2 across all epoch-zero training windows, blocks and cell draws.
+    net.query_scale = 1.
+    sums = torch.zeros(2, device='cuda', dtype=torch.float64)
+    for i in range(256):
+        x = train.cache[i][0].cuda()[0].T.float().reshape(96,64,1536)
+        ids = sample_cells(0, i, len(train.ds.embedding))
+        z = torch.from_numpy(train.ds.embedding[ids]).cuda()
+        d, c = net.local(x.mean(1))[None], net.cell(z)[:,None]
+        for j,q in enumerate((d+c,net.combine(d,c))):
+            sums[j] += q.double().square().sum(-1).mean()
+    original, unit_sum = (sums/256).sqrt().tolist()
+    scale = original/unit_sum
+    assert 0 < scale < float('inf')
+    record('calibration', original_rms=original, unit_sum_rms=unit_sum, scale=scale,
+           windows=256, epoch=0, eps=1e-6)
+    return scale
+
+
 def main():
     torch.manual_seed(0)
     record('config', checkpoint=str(CK), bed_sha256=SHA, seed=0, steps=STEPS,
@@ -189,7 +209,8 @@ def main():
     model = frozen()
     original = fingerprint(model)
     cache = []
-    resample = os.getenv('PILOT2') == '1'
+    pilot3 = os.getenv('PILOT3') == '1'
+    resample = pilot3 or os.getenv('PILOT2') == '1'
     train = EpochCells(ds, ids, cache, model) if resample else cache
 
     def add_window(i):
@@ -205,6 +226,14 @@ def main():
     shared_peak = peak()
     torch.cuda.reset_peak_memory_stats()
     net, opt = initialize()
+    scale = None
+    if pilot3:
+        for i in range(8,256):
+            add_window(i)
+            if len(cache)%40 == 0:
+                record('cached', windows=len(cache))
+        scale = calibrate(net, train)
+        net.query_scale = scale
     count = sum(p.numel() for p in net.parameters())
     assert all(p.requires_grad for p in net.parameters())
     t = now()
@@ -218,13 +247,13 @@ def main():
     seconds = (now()-t)/2
     assert fingerprint(model) == original
     # Allow a full training microbatch per evaluation window plus CPU metrics.
-    estimate = now() + 1.25*(312*extract_sec + (1000+6*320/8)*seconds + 300)
+    estimate = now() + 1.25*((320-len(cache))*extract_sec + (1000+6*320/8)*seconds + 300)
     record('cost', step_s=seconds, extract_s=extract_sec, projected_gpu_hours=estimate/3600,
            smoke_peak_gib=peak(), extraction_peak_gib=shared_peak, trainable=count)
     if estimate > 8*3600:
         raise SystemExit('Projected budget exceeded')
     del net, opt
-    for i in range(8,320):
+    for i in range(len(cache),320):
         add_window(i)
         if len(cache)%40 == 0:
             record('cached', windows=len(cache))
@@ -246,6 +275,13 @@ def main():
     record('baseline', metrics=base, trainable=0, eval_s=now()-t, peak_gib=peak())
     torch.cuda.reset_peak_memory_stats()
     net, opt = initialize()
+    net.query_scale = scale
+    if pilot3:
+        prior = OUT.parent / 'run-56574081'
+        initial = torch.load(prior/'ssa-0.pt', map_location='cpu', weights_only=True)
+        assert all(torch.equal(p.cpu(),initial[k]) for k,p in net.state_dict().items())
+        for name in ('windows.tsv','cell_indices.npy'):
+            assert (OUT/name).read_bytes() == (prior/name).read_bytes()
     elapsed = 0.
     for n in range(1001):
         if now() > 28500:
@@ -278,6 +314,15 @@ def main():
         np.save(OUT / 'training_cells.npy', train.used)
         record('verified', validation_fixed=True, readout_unchanged=True, draws=8000)
     record('done', gpu_hours=now()/3600, peak_gib=max(shared_peak,peak()))
+
+    if pilot3:
+        np.testing.assert_array_equal(train.used, np.load(prior/'training_cells.npy'))
+        from diagnose_p2 import evaluate_checkpoints
+        rows = [json.loads(line) for line in (OUT/'metrics.jsonl').read_text().splitlines()]
+        logs = {r['step']:r for r in rows if r['event']=='ssa'}
+        validation = [tuple(t.cuda() for t in item[:5]) for item in cache[256:]]
+        evaluate_checkpoints(validation, logs, OUT, scale)
+        record('diagnostics_done', identical_draws=True, identical_initialization=True)
 
 
 if __name__ == '__main__':
