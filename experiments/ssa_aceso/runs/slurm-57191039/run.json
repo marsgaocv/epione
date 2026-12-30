@@ -1,0 +1,14 @@
+{
+  "label": "p23-report-57191039",
+  "status": "finished",
+  "start": "2026-12-27T05:31:21Z",
+  "end": "2026-12-27T05:31:42Z",
+  "duration_seconds": 21,
+  "devices": "cpu",
+  "slurm": {
+    "job_id": "57191039",
+    "raw_id": "57191039",
+    "exit_code": "0:0"
+  },
+  "note": "Historical analysis identified from Slurm command. Times in UTC."
+}

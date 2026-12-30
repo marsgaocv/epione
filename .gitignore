@@ -58,3 +58,25 @@ lightning_logs/
 research/ssa_aceso/**/runs/
 research/ssa_aceso/**/logs/
 research/ssa_aceso/env/freeze.last.txt
+
+# Expose only the research skill links under the ignored Claude directory.
+!/.claude/
+/.claude/*
+!/.claude/skills/
+!/.claude/skills/*
+/experiments/*/runs/**/*.pt
+/experiments/*/runs/**/*.pth
+/experiments/*/runs/**/*.ckpt
+/experiments/*/runs/**/*.safetensors
+# Large or private files inside runs
+experiments/*/runs/**/cache/
+experiments/*/runs/**/checkpoints/
+experiments/*/runs/**/local/
+experiments/*/runs/**/raw_data/
+experiments/*/runs/**/*.pid
+experiments/*/runs/**/*.lock
+
+# Run records, console output and metrics stay trackable. Inspect staged files before publishing.
+
+# Generated dashboard
+/dashboard/

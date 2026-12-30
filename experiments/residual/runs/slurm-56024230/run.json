@@ -1,0 +1,17 @@
+{
+  "label": "rb-predict-tierb-56024230",
+  "status": "finished",
+  "start": "2026-12-16T06:46:30Z",
+  "end": "2026-12-16T06:59:20Z",
+  "duration_seconds": 770,
+  "devices": {
+    "type": "GPU",
+    "count": 1
+  },
+  "slurm": {
+    "job_id": "56024230",
+    "raw_id": "56024230",
+    "exit_code": "0:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

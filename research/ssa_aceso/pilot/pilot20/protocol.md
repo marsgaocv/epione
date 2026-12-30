@@ -1,0 +1,9 @@
+# Pilot 20 analysis plan
+
+Before evaluating outcomes, use the frozen Pilot 19 panel and five inclusive radii in decimal kb. Mask direct query-key pairs beyond the radius after softcap and before normalization, with 128 bp per token. Preserve pair updates and all other model paths. Run all five masks on both panels.
+
+Primary ranking uses only unrestricted and 128 kb Fused Dense predictions. Rank all 32 bp output bins by RMS absolute change across the 64 fixed cell slots. For the developmental endpoint, rank labeled peak and cell-type records by RMS change of the two strand-averaged, stage-mean predicted counts divided by the number of overlapping bins. Use raw predictions before panel depth normalization for ranking. Score developmental accuracy with Pilot 10 normalized log2FC. These are distinct panels and ranking units. No labels or sparse variant outputs enter selection. Absolute change can favor high-signal positions.
+
+Report cumulative top 1%, 5%, 10%, 25% and bottom 75%, rounding top counts up and resolving ties in input order. Include disjoint 1–5%, 5–10%, 10–25% bands. Report overall changes for all radii. Relative L2 pools squared deviations and reference energy. Prediction correlation is raw Pearson against unrestricted Fused Dense, with log2FC used on the peak panel. ATAC uses log1p Pearson and mean cell-slot Pearson. Score specificity on intact 1,024 bp groups ranked separately by RMS change over all 32 bins and cells. The full-window loss is only directly comparable on intact windows.
+
+Use 2,000 paired bootstrap draws with replacement of genomic windows per panel, seed 20. Keep rankings and panel normalization fixed. Use the same multiplicities for all methods and report percentile 95% intervals for estimates and paired differences. Record finite draw counts. Treat small peak strata as exploratory. Masking sensitivity is model behavior, with indirect information paths still available.

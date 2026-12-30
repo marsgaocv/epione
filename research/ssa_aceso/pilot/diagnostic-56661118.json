@@ -1,0 +1,190 @@
+{
+  "0": {
+    "stats": {
+      "token": 52.99607479572296,
+      "block": 52.687851905822754,
+      "z": 1.0,
+      "qdna": 4.002770900726318,
+      "pre_dna": 5.679477646946907,
+      "cos_combined": 1.0,
+      "sd_dna": 0.016344741617103864,
+      "sd_total": 0.016344741617103864,
+      "sd_cell": 0.0,
+      "sd_cell_total": 0.0,
+      "sd_interaction": 0.0,
+      "sd_across_cells": 0.0,
+      "sd_centered": 0.0,
+      "margin": 0.0020371787716157996,
+      "pair_sd": 0.0,
+      "reversal": 0.0,
+      "original": 1.0,
+      "dna": 1.0,
+      "dna_match": 1.0
+    },
+    "original": {
+      "val_loss": 0.0003508103545755148,
+      "val_pearson_log": 0.15875951945781708,
+      "val_pearson_per_cell": 0.15847985446453094,
+      "val_spec_r": 0.05898072198033333
+    },
+    "shuffled": {
+      "val_loss": 0.0003508103545755148,
+      "val_pearson_log": 0.15875951945781708,
+      "val_pearson_per_cell": 0.15847985446453094,
+      "val_spec_r": 0.05898072198033333
+    },
+    "delta": {
+      "val_loss": 0.0,
+      "val_pearson_log": 0.0,
+      "val_pearson_per_cell": 0.0,
+      "val_spec_r": 0.0
+    },
+    "replay_errors": {
+      "val_loss": 0.0,
+      "val_pearson_log": 0.0,
+      "val_pearson_per_cell": 0.0,
+      "val_spec_r": 0.0
+    }
+  },
+  "250": {
+    "stats": {
+      "token": 52.99607479572296,
+      "block": 52.687851905822754,
+      "z": 1.0,
+      "qdna": 4.002770900726318,
+      "pre_dna": 4.112369894981384,
+      "cos_combined": 1.0,
+      "sd_dna": 0.7972559281824942,
+      "sd_total": 0.7972559281824942,
+      "sd_cell": 0.0,
+      "sd_cell_total": 0.0,
+      "sd_interaction": 0.0,
+      "sd_across_cells": 0.0,
+      "sd_centered": 0.0,
+      "margin": 0.34295606728164785,
+      "pair_sd": 0.0,
+      "reversal": 0.0,
+      "original": 1.0,
+      "dna": 1.0,
+      "dna_match": 1.0
+    },
+    "original": {
+      "val_loss": 0.0003507010405883193,
+      "val_pearson_log": 0.15935291349887848,
+      "val_pearson_per_cell": 0.15893204510211945,
+      "val_spec_r": 0.060500748455524445
+    },
+    "shuffled": {
+      "val_loss": 0.0003507010405883193,
+      "val_pearson_log": 0.15935291349887848,
+      "val_pearson_per_cell": 0.15893204510211945,
+      "val_spec_r": 0.060500748455524445
+    },
+    "delta": {
+      "val_loss": 0.0,
+      "val_pearson_log": 0.0,
+      "val_pearson_per_cell": 0.0,
+      "val_spec_r": 0.0
+    },
+    "replay_errors": {
+      "val_loss": 0.0,
+      "val_pearson_log": 0.0,
+      "val_pearson_per_cell": 0.0,
+      "val_spec_r": 0.0
+    }
+  },
+  "500": {
+    "stats": {
+      "token": 52.99607479572296,
+      "block": 52.687851905822754,
+      "z": 1.0,
+      "qdna": 4.002770900726318,
+      "pre_dna": 6.2044209986925125,
+      "cos_combined": 1.0,
+      "sd_dna": 0.37504392730079417,
+      "sd_total": 0.37504392730079417,
+      "sd_cell": 0.0,
+      "sd_cell_total": 0.0,
+      "sd_interaction": 0.0,
+      "sd_across_cells": 0.0,
+      "sd_centered": 0.0,
+      "margin": 0.16282348669483326,
+      "pair_sd": 0.0,
+      "reversal": 0.0,
+      "original": 1.0,
+      "dna": 1.0,
+      "dna_match": 1.0
+    },
+    "original": {
+      "val_loss": 0.0003507139626890421,
+      "val_pearson_log": 0.15934579074382782,
+      "val_pearson_per_cell": 0.15895670652389526,
+      "val_spec_r": 0.06070424243807793
+    },
+    "shuffled": {
+      "val_loss": 0.0003507139626890421,
+      "val_pearson_log": 0.15934579074382782,
+      "val_pearson_per_cell": 0.15895670652389526,
+      "val_spec_r": 0.06070424243807793
+    },
+    "delta": {
+      "val_loss": 0.0,
+      "val_pearson_log": 0.0,
+      "val_pearson_per_cell": 0.0,
+      "val_spec_r": 0.0
+    },
+    "replay_errors": {
+      "val_loss": 0.0,
+      "val_pearson_log": 0.0,
+      "val_pearson_per_cell": 0.0,
+      "val_spec_r": 0.0
+    }
+  },
+  "1000": {
+    "stats": {
+      "token": 52.99607479572296,
+      "block": 52.687851905822754,
+      "z": 1.0,
+      "qdna": 4.002770900726318,
+      "pre_dna": 6.414810933172703,
+      "cos_combined": 1.0,
+      "sd_dna": 0.32815874740936124,
+      "sd_total": 0.32815874740936124,
+      "sd_cell": 0.0,
+      "sd_cell_total": 0.0,
+      "sd_interaction": 0.0,
+      "sd_across_cells": 0.0,
+      "sd_centered": 0.0,
+      "margin": 0.05565153829252267,
+      "pair_sd": 0.0,
+      "reversal": 0.0,
+      "original": 1.0,
+      "dna": 1.0,
+      "dna_match": 1.0
+    },
+    "original": {
+      "val_loss": 0.00035072266473434865,
+      "val_pearson_log": 0.15932974219322205,
+      "val_pearson_per_cell": 0.15895146131515503,
+      "val_spec_r": 0.060601480305194855
+    },
+    "shuffled": {
+      "val_loss": 0.00035072266473434865,
+      "val_pearson_log": 0.15932974219322205,
+      "val_pearson_per_cell": 0.15895146131515503,
+      "val_spec_r": 0.060601480305194855
+    },
+    "delta": {
+      "val_loss": 0.0,
+      "val_pearson_log": 0.0,
+      "val_pearson_per_cell": 0.0,
+      "val_spec_r": 0.0
+    },
+    "replay_errors": {
+      "val_loss": 0.0,
+      "val_pearson_log": 0.0,
+      "val_pearson_per_cell": 0.0,
+      "val_spec_r": 0.0
+    }
+  }
+}

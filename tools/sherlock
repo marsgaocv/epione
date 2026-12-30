@@ -1,0 +1,16 @@
+#!/bin/bash
+# Run from the repository root. Keep module and dependency changes in this process.
+set -e
+source research/ssa_aceso/env/paths.sh
+ml system git/2.45.1
+export PYTHONUTF8=1
+case "${1:-}" in
+    dashboard.py|test_dashboard.py)
+        export PYTHONPATH="$GROUP_HOME/marsgao/epione-harness/mistune-3.0.2${PYTHONPATH:+:$PYTHONPATH}" ;;
+    test_run.py) export LC_ALL=C ;;  # Keep shell locale warnings out of mock console logs.
+    run.py|test_charts.py) ;;
+    *) echo "Usage: tools/sherlock {dashboard.py|run.py|test_dashboard.py|test_run.py|test_charts.py} [args...]" >&2; exit 2 ;;
+esac
+script=$1
+shift
+exec "$ACESO_ENV/bin/python" "tools/$script" "$@"

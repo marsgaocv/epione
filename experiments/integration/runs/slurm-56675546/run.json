@@ -1,0 +1,17 @@
+{
+  "label": "ssa-p9-56675546",
+  "status": "finished",
+  "start": "2026-12-22T04:01:21Z",
+  "end": "2026-12-22T04:10:30Z",
+  "duration_seconds": 549,
+  "devices": {
+    "type": "GPU",
+    "count": 1
+  },
+  "slurm": {
+    "job_id": "56675546",
+    "raw_id": "56675546",
+    "exit_code": "0:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

@@ -1,0 +1,14 @@
+{
+  "label": "oracle32-57347132",
+  "status": "finished",
+  "start": "2026-12-29T00:53:58Z",
+  "end": "2026-12-29T00:55:09Z",
+  "duration_seconds": 71,
+  "devices": "cpu",
+  "slurm": {
+    "job_id": "57347132",
+    "raw_id": "57347132",
+    "exit_code": "0:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

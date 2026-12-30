@@ -1,17 +1,20 @@
-"""Pilot 6 AdamW groups and read-only measurements of the real training steps."""
+"""Pilots 6 through 8 AdamW groups and read-only measurements of the real training steps."""
 import csv
 import torch
 
 
-def adamw(net):
-    other = [p for name,p in net.named_parameters() if not name.startswith('gamma.')]
-    opt = torch.optim.AdamW([dict(params=other, eps=1e-8),
-                             dict(params=list(net.gamma.parameters()), eps=1e-12)], lr=1e-4)
+def adamw(net, pilot7=False):
+    high, low = [], []
+    for name,p in net.named_parameters():
+        small_eps = name != 'alpha' if pilot7 else name.startswith('gamma.')
+        (low if small_eps else high).append(p)
+    opt = torch.optim.AdamW([dict(params=high, eps=1e-8),
+                             dict(params=low, eps=1e-12)], lr=1e-4)
     groups = {p:g for g in opt.param_groups for p in g['params']}
     assert len(groups) == len(list(net.parameters()))
     for name,p in net.named_parameters():
         g = groups[p]
-        assert g['eps'] == (1e-12 if name in ('gamma.weight','gamma.bias') else 1e-8)
+        assert g['eps'] == (1e-12 if (name != 'alpha' if pilot7 else name in ('gamma.weight','gamma.bias')) else 1e-8)
         assert (g['lr'],g['weight_decay'],g['betas']) == (1e-4,.01,(.9,.999))
     return opt
 
@@ -32,6 +35,11 @@ def measure(path, net, opt, n, initial, before=None):
             g = groups[p]
             eps = g['eps']
             disp = p.double() - initial[name].to(device=p.device, dtype=torch.float64)
+            if net.dna_only and name.startswith(('cell.', 'gamma.')):
+                assert p.grad is None and p not in opt.state and not disp.count_nonzero()
+                assert not n or torch.equal(p, before[name])
+                writer.writerow([n,name,eps,None,None,None,0.,0.,0.])
+                continue
             v = ratio = None
             update = 0.
             if n:

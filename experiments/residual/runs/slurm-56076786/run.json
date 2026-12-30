@@ -1,0 +1,17 @@
+{
+  "label": "rb-r1-train-56076786",
+  "status": "finished",
+  "start": "2026-12-16T18:49:33Z",
+  "end": "2026-12-16T19:16:17Z",
+  "duration_seconds": 1604,
+  "devices": {
+    "type": "GPU",
+    "count": 1
+  },
+  "slurm": {
+    "job_id": "56076786",
+    "raw_id": "56076786",
+    "exit_code": "0:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

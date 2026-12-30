@@ -1,0 +1,14 @@
+{
+  "label": "plots31e-57334426",
+  "status": "finished",
+  "start": "2026-12-28T22:09:14Z",
+  "end": "2026-12-28T22:09:34Z",
+  "duration_seconds": 20,
+  "devices": "cpu",
+  "slurm": {
+    "job_id": "57334426",
+    "raw_id": "57334426",
+    "exit_code": "0:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

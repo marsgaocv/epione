@@ -1,0 +1,14 @@
+{
+  "label": "report26-57266950",
+  "status": "failed",
+  "start": "2026-12-28T03:10:36Z",
+  "end": "2026-12-28T03:11:05Z",
+  "duration_seconds": 29,
+  "devices": "cpu",
+  "slurm": {
+    "job_id": "57266950",
+    "raw_id": "57266950",
+    "exit_code": "1:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

@@ -1,0 +1,14 @@
+{
+  "label": "p35-57352126",
+  "status": "finished",
+  "start": "2026-12-29T01:47:06Z",
+  "end": "2026-12-29T01:49:21Z",
+  "duration_seconds": 135,
+  "devices": "cpu",
+  "slurm": {
+    "job_id": "57352126",
+    "raw_id": "57352126",
+    "exit_code": "0:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

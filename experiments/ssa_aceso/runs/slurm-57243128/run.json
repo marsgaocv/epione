@@ -1,0 +1,14 @@
+{
+  "label": "p25-report-57243128",
+  "status": "finished",
+  "start": "2026-12-27T21:11:48Z",
+  "end": "2026-12-27T21:12:16Z",
+  "duration_seconds": 28,
+  "devices": "cpu",
+  "slurm": {
+    "job_id": "57243128",
+    "raw_id": "57243128",
+    "exit_code": "0:0"
+  },
+  "note": "Historical analysis identified from Slurm command. Times in UTC."
+}

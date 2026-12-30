@@ -126,7 +126,7 @@ def initialize(film=False, pilot6=False):
     net = SSA(film=film).cuda()
     if pilot6:
         from optimizer_p6 import adamw
-        return net, adamw(net)
+        return net, adamw(net, pilot7=os.getenv('PILOT7') == '1')
     return net, torch.optim.AdamW(net.parameters(), lr=1e-4)
 
 
@@ -165,7 +165,7 @@ def evaluate(cache, net=None, baseline=None):
             p = readout(logits, w, update)
             if baseline is not None:
                 torch.testing.assert_close(p, base, rtol=0.005, atol=1e-7)
-            if i >= 256:
+            if i >= 256 and top is not None:
                 overlap.append(jaccard(top))
         losses.append(loss(p, y))
         if i < 256:
@@ -217,7 +217,10 @@ def main():
     cache = []
     pilot3 = os.getenv('PILOT3') == '1'
     pilot4 = os.getenv('PILOT4') == '1'
-    pilot6 = os.getenv('PILOT6') == '1'
+    pilot8 = os.getenv('PILOT8') == '1'
+    pilot7 = os.getenv('PILOT7') == '1'
+    assert not pilot8 or pilot7
+    pilot6 = pilot7 or os.getenv('PILOT6') == '1'
     pilot5 = pilot6 or os.getenv('PILOT5') == '1'
     assert sum((pilot3, pilot4, pilot5)) <= 1
     resample = pilot5 or pilot4 or pilot3 or os.getenv('PILOT2') == '1'
@@ -246,12 +249,13 @@ def main():
             prior = OUT.parent / 'run-56583157'
             rows = map(json.loads, (prior/'metrics.jsonl').read_text().splitlines())
             scale = next(r['scale'] for r in rows if r['event']=='calibration')
-            net.dna_only = pilot4
-            record('FiLM' if pilot5 else 'B-SSA', scale=scale, source=prior.name, eps=1e-6)
+            net.dna_only = pilot4 or pilot8
+            record('FiLM' if pilot5 and not pilot8 else 'B-SSA', scale=scale, source=prior.name, eps=1e-6)
         else:
             scale = calibrate(net, train)
         net.query_scale = scale
-    count = sum(p.numel() for p in net.parameters())
+    inactive = {'cell.weight','gamma.weight','gamma.bias'} if pilot8 else set()
+    count = sum(p.numel() for k,p in net.named_parameters() if k not in inactive)
     assert all(p.requires_grad for p in net.parameters())
     t = now()
     for n in range(2):
@@ -259,7 +263,8 @@ def main():
         if pilot4:
             assert net.cell.weight.grad is None
         norms = {k:p.grad.norm().item() for k,p in net.named_parameters()
-                 if not (pilot4 and k == 'cell.weight')}
+                 if k not in inactive and not (pilot4 and k == 'cell.weight')}
+        assert all(p.grad is None for k,p in net.named_parameters() if k in inactive)
         assert norms['alpha'] > 0 and net.alpha.item() != 0
         if n:
             assert min(norms.values()) > 0
@@ -296,7 +301,7 @@ def main():
     torch.cuda.reset_peak_memory_stats()
     net, opt = initialize(film=pilot5, pilot6=pilot6)
     net.query_scale = scale
-    net.dna_only = pilot4
+    net.dna_only = pilot4 or pilot8
     if pilot3 or pilot4 or pilot5:
         prior = OUT.parent / ('run-56583157' if pilot4 or pilot5 else 'run-56574081')
         initial = torch.load(prior/'ssa-0.pt', map_location='cpu', weights_only=True)
@@ -308,12 +313,15 @@ def main():
             assert (OUT/name).read_bytes() == (prior/name).read_bytes()
     if pilot6:
         from optimizer_p6 import measure
-        prior = OUT.parent / 'run-56589307'
+        prior = OUT.parent / ('run-56634250' if pilot7 else 'run-56589307')
+        if pilot8:
+            prior = OUT.parent / 'run-56637761'
         initial = torch.load(prior/'ssa-0.pt',map_location='cpu',weights_only=True)
         assert initial.keys() == state.keys() and all(torch.equal(state[k].cpu(),v) for k,v in initial.items())
         for name in ('windows.tsv','cell_indices.npy'):
             assert (OUT/name).read_bytes() == (prior/name).read_bytes()
-        record('adamw', gamma_eps=opt.param_groups[1]['eps'], other_eps=opt.param_groups[0]['eps'],
+        record('adamw', gamma_eps=opt.param_groups[1]['eps'], other_eps=opt.param_groups[int(pilot7)]['eps'],
+               gate_eps=opt.param_groups[0]['eps'],
                weight_decay=opt.param_groups[0]['weight_decay'], betas=opt.param_groups[0]['betas'])
     elapsed = 0.
     for n in range(1001):
@@ -349,7 +357,7 @@ def main():
                 if n == 0:
                     ref = next(r for r in map(json.loads,(prior/'metrics.jsonl').read_text().splitlines())
                                if r['event']=='ssa' and r['step']==0)
-                    assert metrics == ref['metrics'] and overlap == ref['jaccard']
+                    assert metrics == ref['metrics'] and overlap == (1. if pilot8 else ref['jaccard'])
             delta = {k:(v-base[k])*(-1 if k.endswith('loss') else 1) for k,v in metrics.items()}
             pct = {k:100*v/abs(base[k]) if base[k] else None for k,v in delta.items()}
             record('ssa', step=n, metrics=metrics, gain=delta, gain_pct=pct, alpha=net.alpha.item(),
@@ -374,8 +382,12 @@ def main():
         rows = [json.loads(line) for line in (OUT/'metrics.jsonl').read_text().splitlines()]
         logs = {r['step']:r for r in rows if r['event']=='ssa'}
         validation = [tuple(t.cuda() for t in item[:5]) for item in cache[256:]]
-        evaluate_checkpoints(validation, logs, OUT, scale, film=pilot5)
+        evaluate_checkpoints(validation, logs, OUT, scale, film=pilot5, dna_only=pilot8)
         record('diagnostics_done', identical_draws=True, identical_initialization=True)
+        if pilot7:
+            from audit_p6 import audit
+            audit(validation, scale, OUT, dna_only=pilot8)
+            record('audit_done', gpu_hours=now()/3600, peak_gib=max(shared_peak,peak()))
         import subprocess
         if pilot6:
             return

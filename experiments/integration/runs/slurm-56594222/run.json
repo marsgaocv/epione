@@ -1,0 +1,17 @@
+{
+  "label": "gamma-audit-56594222",
+  "status": "finished",
+  "start": "2026-12-21T07:47:12Z",
+  "end": "2026-12-21T07:48:24Z",
+  "duration_seconds": 72,
+  "devices": {
+    "type": "GPU",
+    "count": 1
+  },
+  "slurm": {
+    "job_id": "56594222",
+    "raw_id": "56594222",
+    "exit_code": "0:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

@@ -1,0 +1,17 @@
+{
+  "label": "p29-profile-57315268",
+  "status": "finished",
+  "start": "2026-12-28T16:58:33Z",
+  "end": "2026-12-28T17:24:05Z",
+  "duration_seconds": 1532,
+  "devices": {
+    "type": "GPU",
+    "count": 1
+  },
+  "slurm": {
+    "job_id": "57315268",
+    "raw_id": "57315268",
+    "exit_code": "0:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

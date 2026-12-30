@@ -1,0 +1,17 @@
+{
+  "label": "p1-56568719",
+  "status": "finished",
+  "start": "2026-12-20T23:33:17Z",
+  "end": "2026-12-20T23:43:29Z",
+  "duration_seconds": 612,
+  "devices": {
+    "type": "GPU",
+    "count": 1
+  },
+  "slurm": {
+    "job_id": "56568719",
+    "raw_id": "56568719",
+    "exit_code": "0:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

@@ -1,0 +1,17 @@
+{
+  "label": "ssa-audit6-56635420",
+  "status": "finished",
+  "start": "2026-12-21T19:42:29Z",
+  "end": "2026-12-21T19:45:03Z",
+  "duration_seconds": 154,
+  "devices": {
+    "type": "GPU",
+    "count": 1
+  },
+  "slurm": {
+    "job_id": "56635420",
+    "raw_id": "56635420",
+    "exit_code": "0:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

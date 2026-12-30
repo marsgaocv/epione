@@ -1,0 +1,17 @@
+{
+  "label": "rb-borzoi-tierb-56039066",
+  "status": "finished",
+  "start": "2026-12-16T09:47:33Z",
+  "end": "2026-12-16T09:50:19Z",
+  "duration_seconds": 166,
+  "devices": {
+    "type": "GPU",
+    "count": 1
+  },
+  "slurm": {
+    "job_id": "56039066",
+    "raw_id": "56039066",
+    "exit_code": "0:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

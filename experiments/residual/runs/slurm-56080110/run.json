@@ -1,0 +1,14 @@
+{
+  "label": "rb-baseline-diag-56080110",
+  "status": "finished",
+  "start": "2026-12-16T19:18:18Z",
+  "end": "2026-12-16T19:37:25Z",
+  "duration_seconds": 1147,
+  "devices": "cpu",
+  "slurm": {
+    "job_id": "56080110",
+    "raw_id": "56080110",
+    "exit_code": "0:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

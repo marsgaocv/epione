@@ -1,0 +1,17 @@
+{
+  "label": "p28-C-57280097",
+  "status": "failed",
+  "start": "2026-12-28T07:22:17Z",
+  "end": "2026-12-28T12:06:21Z",
+  "duration_seconds": 17044,
+  "devices": {
+    "type": "GPU",
+    "count": 1
+  },
+  "slurm": {
+    "job_id": "57280097",
+    "raw_id": "57280097",
+    "exit_code": "1:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

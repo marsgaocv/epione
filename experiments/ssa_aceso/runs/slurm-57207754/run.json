@@ -1,0 +1,14 @@
+{
+  "label": "p24-report-57207754",
+  "status": "finished",
+  "start": "2026-12-27T10:32:43Z",
+  "end": "2026-12-27T10:33:10Z",
+  "duration_seconds": 27,
+  "devices": "cpu",
+  "slurm": {
+    "job_id": "57207754",
+    "raw_id": "57207754",
+    "exit_code": "0:0"
+  },
+  "note": "Historical analysis identified from Slurm command. Times in UTC."
+}

@@ -1,0 +1,17 @@
+{
+  "label": "ssa-p27-57271653_1",
+  "status": "finished",
+  "start": "2026-12-28T04:38:02Z",
+  "end": "2026-12-28T05:11:50Z",
+  "duration_seconds": 2028,
+  "devices": {
+    "type": "GPU",
+    "count": 1
+  },
+  "slurm": {
+    "job_id": "57271653_1",
+    "raw_id": "57271655",
+    "exit_code": "0:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

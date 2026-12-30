@@ -25,7 +25,7 @@ class SSA(nn.Module):
     dna_only = False
 
     def combine(self, d, c, embedding=None):
-        if self.gamma is not None:
+        if self.gamma is not None and not self.dna_only:
             gamma = self.gamma(embedding)[:, None]
             return self.query_scale * ((1 + gamma) * F.normalize(d, dim=-1, eps=1e-6)
                                        + F.normalize(c, dim=-1, eps=1e-6))

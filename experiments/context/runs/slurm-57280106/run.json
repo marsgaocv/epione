@@ -1,0 +1,14 @@
+{
+  "label": "p28-report-57280106",
+  "status": "finished",
+  "start": "2026-12-28T14:00:15Z",
+  "end": "2026-12-28T14:02:23Z",
+  "duration_seconds": 128,
+  "devices": "cpu",
+  "slurm": {
+    "job_id": "57280106",
+    "raw_id": "57280106",
+    "exit_code": "0:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

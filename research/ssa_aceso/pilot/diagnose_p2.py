@@ -38,6 +38,21 @@ def diagnose(net, h, z, top):
     if net.query_scale is not None:
         d = net.query_scale * F.normalize(d, dim=-1, eps=1e-6)
         c = net.query_scale * F.normalize(c, dim=-1, eps=1e-6)
+    if net.dna_only:
+        assert torch.equal(combined, d.expand_as(combined))
+        both = score(combined)
+        v = both.topk(5).values
+        assert torch.equal(both.topk(4).indices,top) and torch.equal(top,top[:1].expand_as(top))
+        assert torch.equal(both,both[:1].expand_as(both))
+        sd = both.std(-1,unbiased=False).mean()
+        zero = sd.new_zeros(())
+        return dict(token=x.norm(dim=-1).mean(), block=x.mean(1).norm(dim=-1).mean(),
+                    z=z.float().norm(dim=-1).mean(), qdna=d.norm(dim=-1).mean(),
+                    pre_dna=raw_d.norm(dim=-1).mean(), cos_combined=cosine(combined),
+                    sd_dna=sd, sd_total=sd, sd_cell=zero, sd_cell_total=zero,
+                    sd_interaction=zero, sd_across_cells=zero, sd_centered=zero,
+                    margin=(v[...,3]-v[...,4]).mean(), pair_sd=zero, reversal=zero,
+                    original=jaccard(top), dna=jaccard(top), dna_match=match(top,top))
     dna, cell, both = map(score, (d,c,combined))
     # FiLM adds a DNA-by-cell interaction, absent from either isolated term.
     interaction = score(d * net.gamma(z[0].float())[:,None]) if net.gamma is not None else 0
@@ -101,7 +116,7 @@ def main():
 
 
 @torch.no_grad()
-def evaluate_checkpoints(cache, logs, source, scale, film=False):
+def evaluate_checkpoints(cache, logs, source, scale, film=False, dna_only=False):
     perms = [torch.tensor(np.random.default_rng((0,i)).permutation(64), device='cuda')
              for i in range(256,320)]
     print('Verified validation manifests and backbone. Cached 64 windows.')
@@ -109,6 +124,7 @@ def evaluate_checkpoints(cache, logs, source, scale, film=False):
     results = {}
     for step in (0,250,500,1000):
         net = SSA(film=film)
+        net.dna_only = dna_only
         net.query_scale = scale
         net.load_state_dict(torch.load(source/f'ssa-{step}.pt',map_location='cpu',weights_only=True))
         net.requires_grad_(False).eval().cuda()
@@ -121,7 +137,8 @@ def evaluate_checkpoints(cache, logs, source, scale, film=False):
             if step==0:
                 assert torch.equal(original[-1],shuffled[-1])
         avg = {k:torch.stack([v[k] for v in stats]).double().mean().item() for k in stats[0]}
-        avg['ratio'] = avg['qdna']/avg['qcell']
+        if not dna_only:
+            avg['ratio'] = avg['qdna']/avg['qcell']
         base,shift = metrics(original,truth),metrics(shuffled,truth)
         delta = {k:shift[k]-base[k] for k in base}
         errors = {k:base[k]-logs[step]['metrics'][k] for k in base}

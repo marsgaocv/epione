@@ -1,0 +1,17 @@
+{
+  "label": "rb-ctx-abl-56090161_2",
+  "status": "finished",
+  "start": "2026-12-16T21:12:53Z",
+  "end": "2026-12-16T21:21:55Z",
+  "duration_seconds": 542,
+  "devices": {
+    "type": "GPU",
+    "count": 1
+  },
+  "slurm": {
+    "job_id": "56090161_2",
+    "raw_id": "56091858",
+    "exit_code": "0:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

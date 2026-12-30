@@ -1,0 +1,14 @@
+{
+  "label": "hg38-p31b-57329397",
+  "status": "finished",
+  "start": "2026-12-28T19:57:22Z",
+  "end": "2026-12-28T19:59:04Z",
+  "duration_seconds": 102,
+  "devices": "cpu",
+  "slurm": {
+    "job_id": "57329397",
+    "raw_id": "57329397",
+    "exit_code": "0:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

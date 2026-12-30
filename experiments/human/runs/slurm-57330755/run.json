@@ -1,0 +1,14 @@
+{
+  "label": "p31c-57330755",
+  "status": "failed",
+  "start": "2026-12-28T20:24:09Z",
+  "end": "2026-12-28T20:24:30Z",
+  "duration_seconds": 21,
+  "devices": "cpu",
+  "slurm": {
+    "job_id": "57330755",
+    "raw_id": "57330755",
+    "exit_code": "1:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

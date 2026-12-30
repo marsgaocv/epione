@@ -1,0 +1,17 @@
+{
+  "label": "aceso-e2c-resume-55805077",
+  "status": "finished",
+  "start": "2026-12-14T05:54:26Z",
+  "end": "2026-12-14T06:23:10Z",
+  "duration_seconds": 1724,
+  "devices": {
+    "type": "GPU",
+    "count": 1
+  },
+  "slurm": {
+    "job_id": "55805077",
+    "raw_id": "55805077",
+    "exit_code": "0:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

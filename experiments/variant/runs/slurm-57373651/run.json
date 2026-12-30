@@ -1,0 +1,14 @@
+{
+  "label": "p41-cpu-57373651",
+  "status": "finished",
+  "start": "2026-12-29T07:53:36Z",
+  "end": "2026-12-29T07:54:29Z",
+  "duration_seconds": 53,
+  "devices": "cpu",
+  "slurm": {
+    "job_id": "57373651",
+    "raw_id": "57373651",
+    "exit_code": "0:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

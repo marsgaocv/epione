@@ -1,0 +1,470 @@
+{
+  "0": {
+    "stages": {
+      "query": {
+        "original_rms": 0.5003463626545815,
+        "shuffled_rms": 0.5003463626545815,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "route": {
+        "original_rms": 0.13547379311445054,
+        "shuffled_rms": 0.13547379311445054,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "gist_attention": {
+        "original_rms": 0.010461266969937485,
+        "shuffled_rms": 0.010461266969937485,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "gist": {
+        "original_rms": 0.7350505807609212,
+        "shuffled_rms": 0.7350505807609212,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "detail": {
+        "original_rms": 0.7832217876932377,
+        "shuffled_rms": 0.7832217876932377,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "retrieved": {
+        "original_rms": 1.5094338393544344,
+        "shuffled_rms": 1.5094338393544344,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "projected": {
+        "original_rms": 0.8662767492301071,
+        "shuffled_rms": 0.8662767492301071,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "gated": {
+        "original_rms": 0.0,
+        "shuffled_rms": 0.0,
+        "diff_rms": 0.0,
+        "relative": null,
+        "cosine": null
+      },
+      "delta": {
+        "original_rms": 0.0,
+        "shuffled_rms": 0.0,
+        "diff_rms": 0.0,
+        "relative": null,
+        "cosine": null
+      },
+      "logits": {
+        "original_rms": 11.40962756862575,
+        "shuffled_rms": 11.40962756862575,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "predictions": {
+        "original_rms": 0.0002703599087826069,
+        "shuffled_rms": 0.0002703599087826069,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "top4": {
+        "original_rms": 0.2041241452319315,
+        "shuffled_rms": 0.2041241452319315,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "token_attention": {
+        "original_rms": 0.0008015179802890015,
+        "shuffled_rms": 0.0008015179802890015,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      }
+    },
+    "gate": 0.0,
+    "jaccard": 1.0,
+    "identical_sets": 1.0,
+    "original": {
+      "val_loss": 0.0003508103545755148,
+      "val_pearson_log": 0.15875951945781708,
+      "val_pearson_per_cell": 0.15847985446453094,
+      "val_spec_r": 0.05898072198033333
+    },
+    "shuffled": {
+      "val_loss": 0.0003508103545755148,
+      "val_pearson_log": 0.15875951945781708,
+      "val_pearson_per_cell": 0.15847985446453094,
+      "val_spec_r": 0.05898072198033333
+    },
+    "delta": {
+      "val_loss": 0.0,
+      "val_pearson_log": 0.0,
+      "val_pearson_per_cell": 0.0,
+      "val_spec_r": 0.0
+    },
+    "max_replay_error": 0.0
+  },
+  "250": {
+    "stages": {
+      "query": {
+        "original_rms": 0.5003463624508729,
+        "shuffled_rms": 0.5003463624508729,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "route": {
+        "original_rms": 5.9577675664831515,
+        "shuffled_rms": 5.9577675664831515,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "gist_attention": {
+        "original_rms": 0.03474954734168686,
+        "shuffled_rms": 0.03474954734168686,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "gist": {
+        "original_rms": 5.847360336639996,
+        "shuffled_rms": 5.847360336639996,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "detail": {
+        "original_rms": 6.477453793508112,
+        "shuffled_rms": 6.477453793508112,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "retrieved": {
+        "original_rms": 12.304907991707463,
+        "shuffled_rms": 12.304907991707463,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "projected": {
+        "original_rms": 7.910555264897881,
+        "shuffled_rms": 7.910555264897881,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "gated": {
+        "original_rms": 0.06132823740056772,
+        "shuffled_rms": 0.06132823740056772,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "delta": {
+        "original_rms": 0.1725135825587601,
+        "shuffled_rms": 0.1725135825587601,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "logits": {
+        "original_rms": 11.441513490910662,
+        "shuffled_rms": 11.441513490910662,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "predictions": {
+        "original_rms": 0.0002462228098432598,
+        "shuffled_rms": 0.0002462228098432598,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "top4": {
+        "original_rms": 0.2041241452319315,
+        "shuffled_rms": 0.2041241452319315,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "token_attention": {
+        "original_rms": 0.0023605024081334814,
+        "shuffled_rms": 0.0023605024081334814,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      }
+    },
+    "gate": 0.007752709556370974,
+    "jaccard": 1.0,
+    "identical_sets": 1.0,
+    "original": {
+      "val_loss": 0.0003507010405883193,
+      "val_pearson_log": 0.15935291349887848,
+      "val_pearson_per_cell": 0.15893204510211945,
+      "val_spec_r": 0.060500748455524445
+    },
+    "shuffled": {
+      "val_loss": 0.0003507010405883193,
+      "val_pearson_log": 0.15935291349887848,
+      "val_pearson_per_cell": 0.15893204510211945,
+      "val_spec_r": 0.060500748455524445
+    },
+    "delta": {
+      "val_loss": 0.0,
+      "val_pearson_log": 0.0,
+      "val_pearson_per_cell": 0.0,
+      "val_spec_r": 0.0
+    },
+    "max_replay_error": 0.0
+  },
+  "500": {
+    "stages": {
+      "query": {
+        "original_rms": 0.5003463625234831,
+        "shuffled_rms": 0.5003463625234831,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "route": {
+        "original_rms": 2.7102079159581347,
+        "shuffled_rms": 2.7102079159581347,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "gist_attention": {
+        "original_rms": 0.0320851743348893,
+        "shuffled_rms": 0.0320851743348893,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "gist": {
+        "original_rms": 5.124758177779851,
+        "shuffled_rms": 5.124758177779851,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "detail": {
+        "original_rms": 5.625673975473541,
+        "shuffled_rms": 5.625673975473541,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "retrieved": {
+        "original_rms": 10.709850732307702,
+        "shuffled_rms": 10.709850732307702,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "projected": {
+        "original_rms": 6.8987531255965076,
+        "shuffled_rms": 6.8987531255965076,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "gated": {
+        "original_rms": 0.053690521215193,
+        "shuffled_rms": 0.053690521215193,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "delta": {
+        "original_rms": 0.15417990814977695,
+        "shuffled_rms": 0.15417990814977695,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "logits": {
+        "original_rms": 11.429660549871585,
+        "shuffled_rms": 11.429660549871585,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "predictions": {
+        "original_rms": 0.0002469917307056677,
+        "shuffled_rms": 0.0002469917307056677,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "top4": {
+        "original_rms": 0.2041241452319315,
+        "shuffled_rms": 0.2041241452319315,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "token_attention": {
+        "original_rms": 0.0016084944198687097,
+        "shuffled_rms": 0.0016084944198687097,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      }
+    },
+    "gate": 0.0077826413325965405,
+    "jaccard": 1.0,
+    "identical_sets": 1.0,
+    "original": {
+      "val_loss": 0.0003507139626890421,
+      "val_pearson_log": 0.15934579074382782,
+      "val_pearson_per_cell": 0.15895670652389526,
+      "val_spec_r": 0.06070424243807793
+    },
+    "shuffled": {
+      "val_loss": 0.0003507139626890421,
+      "val_pearson_log": 0.15934579074382782,
+      "val_pearson_per_cell": 0.15895670652389526,
+      "val_spec_r": 0.06070424243807793
+    },
+    "delta": {
+      "val_loss": 0.0,
+      "val_pearson_log": 0.0,
+      "val_pearson_per_cell": 0.0,
+      "val_spec_r": 0.0
+    },
+    "max_replay_error": 0.0
+  },
+  "1000": {
+    "stages": {
+      "query": {
+        "original_rms": 0.5003463623999418,
+        "shuffled_rms": 0.5003463623999418,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "route": {
+        "original_rms": 3.320192198933314,
+        "shuffled_rms": 3.320192198933314,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "gist_attention": {
+        "original_rms": 0.021919236800401153,
+        "shuffled_rms": 0.021919236800401153,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "gist": {
+        "original_rms": 4.94215612528664,
+        "shuffled_rms": 4.94215612528664,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "detail": {
+        "original_rms": 5.5851831739844116,
+        "shuffled_rms": 5.5851831739844116,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "retrieved": {
+        "original_rms": 10.488970032875322,
+        "shuffled_rms": 10.488970032875322,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "projected": {
+        "original_rms": 6.688793973199769,
+        "shuffled_rms": 6.688793973199769,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "gated": {
+        "original_rms": 0.06018904527257182,
+        "shuffled_rms": 0.06018904527257182,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "delta": {
+        "original_rms": 0.17177005000142112,
+        "shuffled_rms": 0.17177005000142112,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "logits": {
+        "original_rms": 11.437436932002761,
+        "shuffled_rms": 11.437436932002761,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "predictions": {
+        "original_rms": 0.00023770553953021643,
+        "shuffled_rms": 0.00023770553953021643,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "top4": {
+        "original_rms": 0.2041241452319315,
+        "shuffled_rms": 0.2041241452319315,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      },
+      "token_attention": {
+        "original_rms": 0.0011149194985253061,
+        "shuffled_rms": 0.0011149194985253061,
+        "diff_rms": 0.0,
+        "relative": 0.0,
+        "cosine": 1.0
+      }
+    },
+    "gate": 0.008998489938676357,
+    "jaccard": 1.0,
+    "identical_sets": 1.0,
+    "original": {
+      "val_loss": 0.00035072266473434865,
+      "val_pearson_log": 0.15932974219322205,
+      "val_pearson_per_cell": 0.15895146131515503,
+      "val_spec_r": 0.060601480305194855
+    },
+    "shuffled": {
+      "val_loss": 0.00035072266473434865,
+      "val_pearson_log": 0.15932974219322205,
+      "val_pearson_per_cell": 0.15895146131515503,
+      "val_spec_r": 0.060601480305194855
+    },
+    "delta": {
+      "val_loss": 0.0,
+      "val_pearson_log": 0.0,
+      "val_pearson_per_cell": 0.0,
+      "val_spec_r": 0.0
+    },
+    "max_replay_error": 0.0
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "label": "p30-profile-57320025",
+  "status": "finished",
+  "start": "2026-12-28T17:38:10Z",
+  "end": "2026-12-28T17:57:54Z",
+  "duration_seconds": 1184,
+  "devices": {
+    "type": "GPU",
+    "count": 1
+  },
+  "slurm": {
+    "job_id": "57320025",
+    "raw_id": "57320025",
+    "exit_code": "0:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}

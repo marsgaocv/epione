@@ -1,0 +1,17 @@
+{
+  "label": "rb-scooby-tierb-56076801",
+  "status": "finished",
+  "start": "2026-12-16T19:18:18Z",
+  "end": "2026-12-16T19:22:43Z",
+  "duration_seconds": 265,
+  "devices": {
+    "type": "GPU",
+    "count": 1
+  },
+  "slurm": {
+    "job_id": "56076801",
+    "raw_id": "56076801",
+    "exit_code": "0:0"
+  },
+  "note": "Historical Slurm accounting. Allocation time, UTC. See pilot notes for output validity."
+}
