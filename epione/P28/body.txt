@@ -1,0 +1,192 @@
+"""P28: same P27 samples, readout, losses and scheduler, plus Transformer LoRA."""
+import sys,json,hashlib,os,shutil
+from pathlib import Path
+from types import SimpleNamespace
+import torch,numpy as np,pandas as pd
+from epione.models.aceso._decoder import make_optimizer,param_groups
+from pilot13.train import SRC,forward,metrics,setup,r,ev,within_kl
+from pilot26 import run26 as q
+from pilot26.run26 import replace,extend,state
+from grad28 import train_core,verify_core
+q.fused=train_core
+base=r.OUT.parent/'run-57255573'
+smoke=sys.argv[2]=='smoke'
+prior={e['step']:e for e in map(json.loads,(r.OUT.parent/'run-57271654/metrics.jsonl').read_text().splitlines()) if e['event']=='train'}
+
+def frozen(model):
+    sha=hashlib.sha256()
+    for n,p in model.named_parameters():
+        if not p.requires_grad:
+            assert p.grad is None
+            sha.update(p.detach().cpu().contiguous().view(torch.uint8).numpy())
+    return sha.hexdigest()
+
+def enable(model):
+    chosen={}
+    for i,blk in enumerate(model.ag.tower.blocks):
+        for module,path in [('mha','q_proj'),('mha','v_proj'),('mlp','fc1'),('mlp','fc2')]:
+            layer=getattr(blk[module],path)
+            for side in ['lora_A','lora_B']:
+                t=getattr(layer,side).weight
+                chosen[f'{i}.{path}.{side}']=t.requires_grad_(True)
+    assert len(chosen)==72
+    model.cell_state_to_conv.requires_grad_(True)
+    params={n:p for n,p in model.named_parameters() if p.requires_grad}
+    assert set(params.values())==set(chosen.values())|set(model.cell_state_to_conv.parameters()) and len(params)==80
+    return params
+
+def check_baseline(panel,x,y):
+    err=x.astype(float)-y
+    rel=float(np.linalg.norm(err)/np.linalg.norm(y))
+    r.record('baseline',panel=panel,max_abs=float(abs(err).max()),relative=rel,exact=bool(np.array_equal(x,y)))
+    assert rel<1e-5
+
+class Panel:
+    def __init__(self,model,ds,ids,index):
+        self.model=model
+        self.samples={}
+        self.targets={}
+        self.cnn={}
+        self.space=22*2**30
+        self.fa=ev.pysam.FastaFile(str(ev.ROOT/'genome/mm10/mm10.fa'))
+        self.ds=ds
+        self.seconds=0.
+        self.hits=0
+        self.calls=0
+        self.disk=Path(os.environ['L_SCRATCH_JOB'])
+        t=r.now()
+        for i in index:
+            ds.reader.capture=i<256
+            x,rc,y,z=ds[i]
+            w=ds.intervals.iloc[i]
+            assert not rc and np.array_equal(z.numpy(),ds.embedding[ids[i]]) and w.end-w.start==196608
+            if mode[0]:
+                long=ev._window_onehot(self.fa,w.chrom,int(w.start),int(w.end),425984)
+                assert np.array_equal(long[262144:-262144],x.numpy())
+                x=torch.from_numpy(long)
+            self.samples[i]=(x.T[None],z[None],y[None])
+            if i<256:
+                target=r.binned_targets(ds)
+                np.testing.assert_array_equal(target[ids[i]].toarray().T,y.numpy())
+                self.targets[i]=target
+        self.fa.close()
+        r.record('panel',wall=r.now()-t,windows=len(index),local_free_GiB=shutil.disk_usage(self.disk).free/2**30)
+    def features(self,i):
+        if i in self.cnn:
+            self.hits+=1
+            trunk,inter,L=self.cnn[i]
+            return trunk.cuda(),None,{k:v.cuda() for k,v in inter.items()},L
+        with torch.no_grad(),torch.autocast('cuda',dtype=torch.bfloat16):
+            start=r.now()
+            trunk,_,inter,L=self.model.lower(self.samples[i][0].cuda(),0)
+            self.calls+=1
+            self.seconds+=r.now()-start
+            size=sum(x.numel()*x.element_size() for x in [trunk,*inter.values()])
+            if self.calls==1:r.record('cnn',bytes_per_window=size)
+            if i<256 and self.space>=size:
+                self.cnn[i]=(trunk.cpu(),{k:v.contiguous().cpu() for k,v in inter.items()},L)
+                self.space-=size
+            return trunk,None,inter,L
+    def encode(self,i):
+        features=self.features(i)
+        with torch.autocast('cuda',dtype=torch.bfloat16):
+            return self.model.upper(*features,0)
+
+@torch.no_grad()
+def evaluate(model,panel,n,params):
+    model.eval()
+    losses,preds,truth=[],[],[]
+    with replace(model,mode):
+        for i in sorted(panel.samples):
+            if smoke and i!=256:continue
+            x,z,y=panel.samples[i]
+            p=forward(model,None,panel.encode(i),z.cuda())[0]
+            if i<256:losses.append(r.loss(p,y.cuda()))
+            else:
+                preds.append(p)
+                truth.append(y.cuda())
+    pred=torch.cat(preds).cpu().numpy()
+    if n==0:
+        with np.load(base/'standard.npz') as ref:
+            np.testing.assert_array_equal(torch.cat(truth).cpu().numpy(),ref['target'][:len(pred)])
+            check_baseline('ATAC',pred,ref[name][:len(pred)])
+    if smoke:return
+    m=metrics(preds,truth)
+    m['train_loss']=torch.stack(losses).mean().item()
+    if n in (0,1000):np.save(r.OUT/f'pred-{n}.npy',pred)
+    r.record('eval',step=n,metrics=m)
+    torch.save({k:t.detach().cpu() for k,t in params.items()},r.OUT/f'adapters-{n}.pt')
+
+def fit(model,panel,emb,cells,which,params):
+    groups=param_groups(model,2e-4,4e-4,1e-6)
+    opt,sched=make_optimizer(model,groups,SimpleNamespace(warmup=200),1000)
+    assert set(p for g in groups for p in g['params'])==set(params.values())
+    torch.manual_seed(0)
+    half=torch.arange(64,device='cuda')//32
+    r.record('config',arm=name,readout=sum(p.numel() for p in model.cell_state_to_conv.parameters()),
+             lora=sum(p.numel() for k,p in params.items() if 'lora_' in k),
+             groups=[(g['initial_lr'],g['weight_decay'],g['eps'],len(g['params'])) for g in groups],
+             warmup=200,seed=0,gpu=torch.cuda.get_device_name())
+    evaluate(model,panel,0,params)
+    fixed=[p for p in model.parameters() if not p.requires_grad]
+    versions=[p._version for p in fixed]
+    torch.cuda.reset_peak_memory_stats()
+    initial={k:p.detach().clone() for k,p in params.items()}
+    elapsed=peak=0.
+    used=np.zeros_like(which,dtype=bool)
+    for n in range(1,3 if smoke else 1001):
+        epoch,offset=divmod(n-1,32)
+        if offset==0:order=np.random.default_rng((0,epoch)).permutation(256)
+        t=r.now()
+        model.cell_state_to_conv.train(n>200)
+        opt.zero_grad(set_to_none=True)
+        values=torch.zeros(3,device='cuda')
+        num=0
+        with replace(model,mode):
+            for i in order[offset*8:offset*8+8]:
+                idx=cells[epoch,i]
+                assert not used[epoch,i] and idx.min()>=0
+                used[epoch,i]=True
+                h=panel.encode(i)
+                z=torch.from_numpy(emb[idx])[None].cuda()
+                y=torch.from_numpy(panel.targets[i][idx].toarray().T.copy())[None].cuda()
+                p,_,_=forward(model,None,h,z)
+                pred,target=p.float().clone(),y.float().clone()
+                main=r.poisson_multinomial_torch(pred,target,total_weight=.2)/8
+                extra=main.new_zeros(())
+                if which[epoch,i]>=0:
+                    raw=within_kl(pred,target,half,32)
+                    extra=(main.detach()/raw.detach().clamp_min(1e-6))*raw
+                    values[2]+=raw.detach()
+                    num+=1
+                (main+extra).backward()
+                values[0]+=main.detach()
+                values[1]+=extra.detach()
+                del h,p,pred,target,main,extra
+        assert all(p.grad is not None for p in params.values())
+        if n in (1,2,100,200,250,500,1000):
+            norms={k:p.grad.norm().item() for k,p in params.items()}
+            r.record('gradients',step=n,norms=norms)
+            assert min(norms.values())>0
+        grad=torch.nn.utils.clip_grad_norm_(params.values(),1.,error_if_nonfinite=True)
+        lr=opt.param_groups[0]['lr']
+        assert lr==prior[n]['lr'] and num==prior[n]['paired']
+        opt.step()
+        sched.step()
+        a,b,k=values.tolist()
+        elapsed+=r.now()-t
+        peak=max(peak,r.peak())
+        assert versions==[p._version for p in fixed]
+        r.record('train',step=n,atac=a,stage=b,total=a+b,paired=num,raw_kl=k/num if num else None,
+                 mean_step_s=elapsed/n,lr=lr,grad=grad.item(),peak=peak)
+        if n in r.STEPS and not smoke:
+            evaluate(model,panel,n,params)
+            torch.cuda.reset_peak_memory_stats()
+    model.eval()
+    changed=sum(not torch.equal(initial[k],p) for k,p in params.items())
+    assert changed==80
+    if not smoke:assert np.array_equal(used,cells[:,:,0]>=0) and used.sum()==8000
+    r.record('trained',train_seconds=elapsed,peak=peak,paired=int(((which>=0)&used).sum()),
+             changed=changed,cnn_s=panel.seconds,cnn_calls=panel.calls,cache_hits=panel.hits)
+    opt.zero_grad(set_to_none=True)
+

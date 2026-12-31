@@ -1,0 +1,55 @@
+/bin/bash: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8)
+/home/groups/ebfox/marsgao/envs/aceso/lib/python3.11/site-packages/anndata/experimental/__init__.py:48: FutureWarning: Importing read_elem from `anndata.experimental` is deprecated. Import anndata.io.read_elem instead.
+  return module_get_attr_redirect(
+/home/groups/ebfox/marsgao/envs/aceso/lib/python3.11/site-packages/anndata/experimental/__init__.py:48: FutureWarning: Importing sparse_dataset from `anndata.experimental` is deprecated. Import anndata.io.sparse_dataset instead.
+  return module_get_attr_redirect(
+{"event": "setup", "seconds": 66.14445543289185, "gpu": "NVIDIA L40S", "torch": "2.6.0+cu124", "windows": 64}
+{"event": "timing", "seconds": 174.75236129760742, "method": "Original", "ms": 758.7573261260986, "sd": 0.727126527559843, "parts": [182.17698046565056, 5.003990495577455, 10.88801508769393], "memory": [9.865010738372803, 12.876953125]}
+Traceback (most recent call last):
+  File "/scratch/users/marsgao/epione_work/epione/research/ssa_aceso/slurm/../pilot/pilot18/run18.py", line 203, in <module>
+    main()
+  File "/home/groups/ebfox/marsgao/envs/aceso/lib/python3.11/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/users/marsgao/epione_work/epione/research/ssa_aceso/slurm/../pilot/pilot18/run18.py", line 195, in main
+    benchmark(model,samples)
+  File "/scratch/users/marsgao/epione_work/epione/research/ssa_aceso/slurm/../pilot/pilot18/run18.py", line 66, in benchmark
+    p = infer(model,x,z,mark)
+        ^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/users/marsgao/epione_work/epione/research/ssa_aceso/pilot/pilot16/measure.py", line 68, in infer
+    h=model.forward_seq_to_emb(x)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/users/marsgao/epione_work/epione/epione/models/aceso/_alphagenome.py", line 184, in forward_seq_to_emb
+    trunk, pair, inter, L = self.lower(sequence, n)
+                            ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/users/marsgao/epione_work/epione/epione/models/aceso/_alphagenome.py", line 146, in lower
+    trunk, pair = ag.tower._forward_block(blk, trunk, pair, ag.dtype_policy.compute_dtype)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/groups/ebfox/marsgao/envs/aceso/lib/python3.11/site-packages/alphagenome_pytorch/model.py", line 119, in _forward_block
+    x = x + block['mha'](x, mha_bias, compute_dtype=compute_dtype)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/groups/ebfox/marsgao/envs/aceso/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/groups/ebfox/marsgao/envs/aceso/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1750, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/users/marsgao/epione_work/epione/research/ssa_aceso/slurm/../pilot/pilot18/run18.py", line 29, in mha
+    v = self.norm_v(self.v_proj(h).view(B,S,1,192))
+                    ^^^^^^^^^^^^^^
+  File "/home/groups/ebfox/marsgao/envs/aceso/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1739, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/groups/ebfox/marsgao/envs/aceso/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1845, in _call_impl
+    return inner()
+           ^^^^^^^
+  File "/home/groups/ebfox/marsgao/envs/aceso/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1806, in inner
+    hook_result = hook(self, args, result)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/scratch/users/marsgao/epione_work/epione/research/ssa_aceso/pilot/pilot16/measure.py", line 31, in <lambda>
+    hooks.append(mod.register_forward_hook(lambda *_:mark(k)))
+                                                     ^^^^^^^
+  File "/scratch/users/marsgao/epione_work/epione/research/ssa_aceso/slurm/../pilot/pilot18/run18.py", line 55, in mark
+    events[len(labels)].record()
+    ~~~~~~^^^^^^^^^^^^^
+IndexError: list index out of range

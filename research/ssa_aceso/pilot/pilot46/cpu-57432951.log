@@ -1,0 +1,35 @@
+/bin/bash: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8)
+regions.tsv: OK
+r1.npz: OK
+frozen.npz: OK
+assignments [19 13 16 16] [223 173 280 348] 567
+     sample        method  metric         value           low          high
+reliability            R1 ctr_mse  3.151431e-05  2.138833e-05  4.385074e-05
+         R1      Original ctr_mse  1.174023e-04  7.145856e-05  1.714901e-04
+         R1         Fused ctr_mse  1.174057e-04  7.146153e-05  1.715284e-04
+         R1            C0 ctr_mse  1.144020e-04  6.928311e-05  1.675181e-04
+         R1        Shared ctr_mse  1.139790e-04  6.904097e-05  1.667285e-04
+         R1          Cell ctr_mse  1.133080e-04  6.871339e-05  1.657578e-04
+         R1   Cell-Shared ctr_mse -6.709734e-07 -1.065707e-06 -3.419964e-07
+         R1       Cell-C0 ctr_mse -1.093957e-06 -1.718946e-06 -5.937363e-07
+         R1     Shared-C0 ctr_mse -4.229835e-07 -8.091814e-07 -1.263527e-07
+         R1 Cell-Original ctr_mse -4.094278e-06 -7.080001e-06 -1.661441e-06
+         R2      Original ctr_mse  1.254037e-04  7.288615e-05  1.878718e-04
+         R2         Fused ctr_mse  1.253925e-04  7.291534e-05  1.878387e-04
+         R2            C0 ctr_mse  1.225095e-04  7.125169e-05  1.846786e-04
+         R2        Shared ctr_mse  1.221211e-04  7.110094e-05  1.837136e-04
+         R2          Cell ctr_mse  1.215126e-04  7.067743e-05  1.830660e-04
+         R2   Cell-Shared ctr_mse -6.085678e-07 -1.017261e-06 -2.689433e-07
+         R2       Cell-C0 ctr_mse -9.969290e-07 -1.660765e-06 -4.929719e-07
+         R2     Shared-C0 ctr_mse -3.883613e-07 -8.116761e-07 -7.961478e-08
+         R2 Cell-Original ctr_mse -3.891104e-06 -6.696041e-06 -1.648661e-06
+   Fidelity      Original       r  9.999999e-01  9.999998e-01  9.999999e-01
+   Fidelity      Original      l2  4.324514e-04  3.218102e-04  5.599002e-04
+   Fidelity         Fused       r  1.000000e+00  1.000000e+00  1.000000e+00
+   Fidelity         Fused      l2  0.000000e+00  0.000000e+00  0.000000e+00
+   Fidelity            C0       r  9.995764e-01  9.991622e-01  9.997541e-01
+   Fidelity            C0      l2  2.567074e-02  1.963296e-02  3.615345e-02
+   Fidelity        Shared       r  9.995807e-01  9.991498e-01  9.997596e-01
+   Fidelity        Shared      l2  2.580689e-02  1.963907e-02  3.644706e-02
+   Fidelity          Cell       r  9.995745e-01  9.991442e-01  9.997542e-01
+   Fidelity          Cell      l2  2.585448e-02  1.972853e-02  3.643617e-02

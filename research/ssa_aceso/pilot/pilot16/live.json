@@ -1,0 +1,190 @@
+{
+  "base": 1710089216,
+  "peak": 10592474624,
+  "reconstructed": 10592284335,
+  "entries": 9976,
+  "trigger": [
+    3227326639,
+    [
+      "convolutions.py:49 forward",
+      "_alphagenome.py:69 forward",
+      "convolutions.py:70 forward",
+      "convolutions.py:85 forward",
+      "model.py:37 forward",
+      "_alphagenome.py:100 _ck",
+      "_alphagenome.py:137 lower",
+      "_alphagenome.py:184 forward_seq_to_emb",
+      "measure.py:68 infer"
+    ]
+  ],
+  "largest": [
+    [
+      3227326639,
+      [
+        "convolutions.py:49 forward",
+        "_alphagenome.py:69 forward",
+        "convolutions.py:70 forward",
+        "convolutions.py:85 forward",
+        "model.py:37 forward",
+        "_alphagenome.py:100 _ck",
+        "_alphagenome.py:137 lower",
+        "_alphagenome.py:184 forward_seq_to_emb",
+        "measure.py:68 infer"
+      ]
+    ],
+    [
+      1610625024,
+      [
+        "functional.py:5209 pad",
+        "convolutions.py:47 forward",
+        "_alphagenome.py:69 forward",
+        "convolutions.py:70 forward",
+        "convolutions.py:85 forward",
+        "model.py:37 forward",
+        "_alphagenome.py:100 _ck",
+        "_alphagenome.py:137 lower",
+        "_alphagenome.py:184 forward_seq_to_emb"
+      ]
+    ],
+    [
+      1610612736,
+      [
+        "layers.py:12 gelu",
+        "convolutions.py:70 forward",
+        "convolutions.py:85 forward",
+        "model.py:37 forward",
+        "_alphagenome.py:100 _ck",
+        "_alphagenome.py:137 lower",
+        "_alphagenome.py:184 forward_seq_to_emb",
+        "measure.py:68 infer",
+        "measure.py:152 history"
+      ]
+    ],
+    [
+      805312512,
+      [
+        "convolutions.py:49 forward",
+        "_alphagenome.py:69 forward",
+        "convolutions.py:70 forward",
+        "convolutions.py:85 forward",
+        "model.py:37 forward",
+        "_alphagenome.py:100 _ck",
+        "_alphagenome.py:137 lower",
+        "_alphagenome.py:184 forward_seq_to_emb",
+        "measure.py:68 infer"
+      ]
+    ],
+    [
+      805306368,
+      [
+        "_alphagenome.py:69 forward",
+        "convolutions.py:84 forward",
+        "model.py:37 forward",
+        "_alphagenome.py:100 _ck",
+        "_alphagenome.py:137 lower",
+        "_alphagenome.py:184 forward_seq_to_emb",
+        "measure.py:68 infer",
+        "measure.py:152 history",
+        "measure.py:256 main"
+      ]
+    ],
+    [
+      805306368,
+      [
+        "convolutions.py:49 forward",
+        "_alphagenome.py:69 forward",
+        "convolutions.py:70 forward",
+        "convolutions.py:85 forward",
+        "model.py:37 forward",
+        "_alphagenome.py:100 _ck",
+        "_alphagenome.py:137 lower",
+        "_alphagenome.py:184 forward_seq_to_emb",
+        "measure.py:68 infer"
+      ]
+    ],
+    [
+      11796480,
+      [
+        "convolutions.py:37 forward",
+        "_alphagenome.py:69 forward",
+        "convolutions.py:70 forward",
+        "convolutions.py:85 forward",
+        "model.py:37 forward",
+        "_alphagenome.py:100 _ck",
+        "_alphagenome.py:137 lower",
+        "_alphagenome.py:184 forward_seq_to_emb",
+        "measure.py:68 infer"
+      ]
+    ],
+    [
+      5898240,
+      [
+        "convolutions.py:49 forward",
+        "_alphagenome.py:69 forward",
+        "convolutions.py:70 forward",
+        "convolutions.py:85 forward",
+        "model.py:37 forward",
+        "_alphagenome.py:100 _ck",
+        "_alphagenome.py:137 lower",
+        "_alphagenome.py:184 forward_seq_to_emb",
+        "measure.py:68 infer"
+      ]
+    ],
+    [
+      3072,
+      [
+        "convolutions.py:31 forward",
+        "_alphagenome.py:69 forward",
+        "convolutions.py:70 forward",
+        "convolutions.py:85 forward",
+        "model.py:37 forward",
+        "_alphagenome.py:100 _ck",
+        "_alphagenome.py:137 lower",
+        "_alphagenome.py:184 forward_seq_to_emb",
+        "measure.py:68 infer"
+      ]
+    ],
+    [
+      3072,
+      [
+        "convolutions.py:32 forward",
+        "_alphagenome.py:69 forward",
+        "convolutions.py:70 forward",
+        "convolutions.py:85 forward",
+        "model.py:37 forward",
+        "_alphagenome.py:100 _ck",
+        "_alphagenome.py:137 lower",
+        "_alphagenome.py:184 forward_seq_to_emb",
+        "measure.py:68 infer"
+      ]
+    ],
+    [
+      3072,
+      [
+        "convolutions.py:35 forward",
+        "_alphagenome.py:69 forward",
+        "convolutions.py:70 forward",
+        "convolutions.py:85 forward",
+        "model.py:37 forward",
+        "_alphagenome.py:100 _ck",
+        "_alphagenome.py:137 lower",
+        "_alphagenome.py:184 forward_seq_to_emb",
+        "measure.py:68 infer"
+      ]
+    ],
+    [
+      1536,
+      [
+        "convolutions.py:49 forward",
+        "_alphagenome.py:69 forward",
+        "convolutions.py:70 forward",
+        "convolutions.py:85 forward",
+        "model.py:37 forward",
+        "_alphagenome.py:100 _ck",
+        "_alphagenome.py:137 lower",
+        "_alphagenome.py:184 forward_seq_to_emb",
+        "measure.py:68 infer"
+      ]
+    ]
+  ]
+}

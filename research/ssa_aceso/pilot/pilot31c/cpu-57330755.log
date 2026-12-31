@@ -1,0 +1,10 @@
+/bin/bash: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8)
+matched SHA256 39afb274193e103757959f16aad9c53be19c5cd5708c132072184c599f771b77
+Traceback (most recent call last):
+  File "/scratch/users/marsgao/epione_work/epione/research/ssa_aceso/pilot/pilot31c/analyze.py", line 19, in <module>
+    O=effect('original')
+      ^^^^^^^^^^^^^^^^^^
+  File "/scratch/users/marsgao/epione_work/epione/research/ssa_aceso/pilot/pilot31c/analyze.py", line 16, in effect
+    if k!='archive':assert np.array_equal(x,m['delta_'+k])
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

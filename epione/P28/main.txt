@@ -1,0 +1,46 @@
+
+def run(arm):
+    global name,mode,saved
+    name={'A':'F524','B':'F1','C':'S6'}[arm]
+    mode=next(d for d,v in q.methods.items() if v==name)
+    torch.manual_seed(0)
+    assert 'L40S' in torch.cuda.get_device_name()
+    model,fp=q.load_axis()
+    assert fp==json.loads((base/'metrics.jsonl').read_text().splitlines()[0])['fingerprint']
+    ds,ids,_=setup()
+    assert (r.OUT/'windows.tsv').read_bytes()==(base/'windows.tsv').read_bytes()
+    np.testing.assert_array_equal(ids,np.load(base/'cell_indices.npy'))
+    state.rng=torch.Generator(device='cuda')
+    with np.load(SRC/'sampling.npz') as ref:
+        cells,which=ref['cells'],ref['triples']
+    assert (which>=0).sum()==3990
+    params=enable(model)
+    fixed=frozen(model)
+    index=[*np.random.default_rng((0,0)).permutation(256)[:16],256] if smoke else range(320)
+    panel=Panel(model,ds,ids,index)
+    if not smoke:
+        samples=[panel.samples[i][:2] for i in range(256,320)]
+        saved=np.load(base/'standard.npz')[name]
+        bench(model,samples,0)
+    fit(model,panel,ds.embedding,cells,which,params)
+    assert fixed==frozen(model)
+    del panel,ds
+    torch.cuda.empty_cache()
+    if not smoke:
+        saved=np.load(r.OUT/'pred-1000.npy',mmap_mode='r')
+        bench(model,samples,1000)
+        del samples
+        model.requires_grad_(False)
+        fingerprint=r.fingerprint(model)
+        developmental(model)
+        assert r.fingerprint(model)==fingerprint
+    r.record('verified',unchanged=True,arm=name,frozen_sha=fixed)
+
+if __name__=='__main__':
+    if smoke:
+        torch.manual_seed(0)
+        verify_core(r.record)
+    for arm in ('ABC' if smoke else sys.argv[2]):
+        run(arm)
+        torch.cuda.empty_cache()
+

@@ -1,0 +1,48 @@
+state	neighbor1	neighbor2	neighbor3
+fetal|Cardiomyocyte Heart	fetal|Epicardial Cell Heart	fetal|Endothelial Cell Heart	fetal|Fibroblast Heart
+fetal|Fibroblast Heart	fetal|Endothelial Cell Heart	fetal|Pericyte Heart	fetal|Epicardial Cell Heart
+fetal|Endothelial Cell Heart	fetal|Fibroblast Heart	fetal|Pericyte Heart	fetal|Epicardial Cell Heart
+fetal|Pericyte Heart	fetal|Fibroblast Heart	fetal|Endothelial Cell Heart	fetal|Epicardial Cell Heart
+fetal|Epicardial Cell Heart	fetal|Fibroblast Heart	fetal|Endothelial Cell Heart	fetal|Cardiomyocyte Heart
+fetal|Skeletal Muscle Cell Muscle	fetal|Thymic Epithelial Cell Thymus	fetal|Stromal Cell Thyroid	fetal|Follicular Cell Thyroid
+fetal|Myogenic Progenitor Muscle	fetal|Fibroblast Skin	fetal|Smooth Muscle Cell Muscle	fetal|Stromal Cell Thyroid
+fetal|Smooth Muscle Cell Muscle	fetal|Myogenic Progenitor Muscle	fetal|Interfollicular Cell Skin	fetal|Stromal Cell Thyroid
+fetal|Neuron Brain	fetal|Oligodendrocyte Precursor Brain	fetal|Dorsal Radial Glia Brain	fetal|Stromal Cell Thyroid
+fetal|Dorsal Radial Glia Brain	fetal|Oligodendrocyte Precursor Brain	fetal|Neuron Brain	fetal|Myogenic Progenitor Muscle
+fetal|Oligodendrocyte Precursor Brain	fetal|Neuron Brain	fetal|Dorsal Radial Glia Brain	fetal|Stromal Cell Thyroid
+fetal|Keratinocyte Skin	fetal|Interfollicular Cell Skin	fetal|Follicular Cell Thyroid	adult|Alveolar Type2 Cell Lung
+fetal|Fibroblast Skin	fetal|Myogenic Progenitor Muscle	fetal|Interfollicular Cell Skin	fetal|Smooth Muscle Cell Muscle
+fetal|Interfollicular Cell Skin	fetal|Keratinocyte Skin	fetal|Smooth Muscle Cell Muscle	fetal|Fibroblast Skin
+fetal|Immune Cell Spleen	fetal|Immune Cell Thymus	fetal|Fibroblast Spleen	fetal|Thymic Epithelial Cell Thymus
+fetal|Fibroblast Spleen	fetal|Immune Cell Spleen	fetal|Stromal Cell Thyroid	fetal|Thymic Epithelial Cell Thymus
+fetal|Immune Cell Thymus	fetal|Immune Cell Spleen	fetal|Fibroblast Spleen	fetal|Thymic Epithelial Cell Thymus
+fetal|Thymic Epithelial Cell Thymus	fetal|Skeletal Muscle Cell Muscle	fetal|Stromal Cell Thyroid	fetal|Immune Cell Spleen
+fetal|Follicular Cell Thyroid	fetal|Stromal Cell Thyroid	fetal|Smooth Muscle Cell Muscle	fetal|Interfollicular Cell Skin
+fetal|Stromal Cell Thyroid	fetal|Follicular Cell Thyroid	fetal|Thymic Epithelial Cell Thymus	fetal|Skeletal Muscle Cell Muscle
+fetal|Hepatocyte Liver	fetal|Cholangiocyte Liver	fetal|Stellate Cell Liver	fetal|Erythroblast Liver
+fetal|Cholangiocyte Liver	fetal|Hepatocyte Liver	fetal|Stellate Cell Liver	fetal|Erythroblast Liver
+fetal|Stellate Cell Liver	fetal|Erythroblast Liver	fetal|Cholangiocyte Liver	fetal|Hepatocyte Liver
+fetal|Erythroblast Liver	fetal|Stellate Cell Liver	fetal|Hepatocyte Liver	fetal|Cholangiocyte Liver
+adult|Immature Goblet Cell Colon	adult|Transit-Amplifying Cell Colon	adult|Ductal Cell Pancreas	adult|Pancreatic Acinar Cell Pancreas
+adult|Myofibroblast Colon	adult|Smooth Muscle Cell Uterus	adult|Ovarian Stromal Cell Ovary	adult|Stromal Cell Uterus
+adult|Transit-Amplifying Cell Colon	adult|Immature Goblet Cell Colon	adult|Myofibroblast Colon	adult|Pancreatic Acinar Cell Pancreas
+adult|Cardiomyocyte Heart	adult|Smooth Muscle Cell Heart	adult|Endothelial Cell Heart	adult|Pericyte Heart
+adult|Endocardial Cell Heart	adult|Mesothelial Cell Heart	adult|Fibroblast Heart	adult|Endothelial Cell Heart
+adult|Endothelial Cell Heart	adult|Smooth Muscle Cell Heart	adult|Pericyte Heart	adult|Fibroblast Heart
+adult|Fibroblast Heart	adult|Pericyte Heart	adult|Endocardial Cell Heart	adult|Endothelial Cell Heart
+adult|Mesothelial Cell Heart	adult|Endocardial Cell Heart	adult|Fibroblast Heart	adult|Pericyte Heart
+adult|Pericyte Heart	adult|Smooth Muscle Cell Heart	adult|Fibroblast Heart	adult|Endothelial Cell Heart
+adult|Smooth Muscle Cell Heart	adult|Pericyte Heart	adult|Cardiomyocyte Heart	adult|Endothelial Cell Heart
+adult|Type1 Muscle Cell Muscle	adult|Type2 Muscle Cell Muscle	fetal|Skeletal Muscle Cell Muscle	adult|Alveolar Type 1 Cell Lung
+adult|Type2 Muscle Cell Muscle	adult|Type1 Muscle Cell Muscle	fetal|Skeletal Muscle Cell Muscle	fetal|Thymic Epithelial Cell Thymus
+adult|Zona Fasciculata Cell Adrenal	adult|Zona Reticularis Cell Adrenal	adult|Ovarian Stromal Cell Ovary	adult|Type1 Muscle Cell Muscle
+adult|Zona Reticularis Cell Adrenal	adult|Zona Fasciculata Cell Adrenal	adult|Ovarian Stromal Cell Ovary	adult|Ductal Cell Pancreas
+adult|Smooth Muscle Cell Uterus	adult|Myofibroblast Colon	adult|Ovarian Stromal Cell Ovary	adult|Stromal Cell Uterus
+adult|Stromal Cell Uterus	adult|Ovarian Stromal Cell Ovary	adult|Alveolar Fibroblast Lung	adult|Smooth Muscle Cell Uterus
+adult|Ductal Cell Pancreas	adult|Pancreatic Acinar Cell Pancreas	adult|Immature Goblet Cell Colon	adult|Hepatocyte Liver
+adult|Pancreatic Acinar Cell Pancreas	adult|Ductal Cell Pancreas	adult|Immature Goblet Cell Colon	adult|Transit-Amplifying Cell Colon
+adult|Ovarian Stromal Cell Ovary	adult|Stromal Cell Uterus	adult|Smooth Muscle Cell Uterus	adult|Myofibroblast Colon
+adult|Hepatocyte Liver	adult|Ductal Cell Pancreas	adult|Pancreatic Acinar Cell Pancreas	adult|Immature Goblet Cell Colon
+adult|Alveolar Fibroblast Lung	adult|Stromal Cell Uterus	adult|Myofibroblast Colon	adult|Ovarian Stromal Cell Ovary
+adult|Alveolar Type 1 Cell Lung	adult|Alveolar Type2 Cell Lung	adult|Alveolar Fibroblast Lung	adult|Ductal Cell Pancreas
+adult|Alveolar Type2 Cell Lung	adult|Alveolar Type 1 Cell Lung	adult|Alveolar Fibroblast Lung	adult|Myofibroblast Colon

@@ -1,0 +1,52 @@
+state	group	role	n_pool	n_used	low_n	block
+Cardiomyocyte Heart	heart	fetal	81900	64	False	fetal
+Fibroblast Heart	heart	fetal	21546	64	False	fetal
+Endothelial Cell Heart	heart	fetal	10691	64	False	fetal
+Pericyte Heart	heart	fetal	3684	64	False	fetal
+Epicardial Cell Heart	heart	fetal	528	64	False	fetal
+Skeletal Muscle Cell Muscle	muscle	fetal	19787	64	False	fetal
+Myogenic Progenitor Muscle	muscle	fetal	21234	64	False	fetal
+Smooth Muscle Cell Muscle	muscle	fetal	13409	64	False	fetal
+Neuron Brain	brain	fetal	38425	64	False	fetal
+Dorsal Radial Glia Brain	brain	fetal	4756	64	False	fetal
+Oligodendrocyte Precursor Brain	brain	fetal	971	64	False	fetal
+Keratinocyte Skin	skin	fetal	5261	64	False	fetal
+Fibroblast Skin	skin	fetal	15408	64	False	fetal
+Interfollicular Cell Skin	skin	fetal	1201	64	False	fetal
+Immune Cell Spleen	spleen	fetal	9376	64	False	fetal
+Fibroblast Spleen	spleen	fetal	15949	64	False	fetal
+Immune Cell Thymus	thymus	fetal	25455	64	False	fetal
+Thymic Epithelial Cell Thymus	thymus	fetal	10671	64	False	fetal
+Follicular Cell Thyroid	thyroid	fetal	6773	64	False	fetal
+Stromal Cell Thyroid	thyroid	fetal	842	64	False	fetal
+Hepatocyte Liver	liver	fetal	23536	64	False	fetal
+Cholangiocyte Liver	liver	fetal	826	64	False	fetal
+Stellate Cell Liver	liver	fetal	1747	64	False	fetal
+Erythroblast Liver	liver	fetal	25060	64	False	fetal
+random cells	control	control	1742354	64	False	fetal
+mean of all cells	control	control	1742354	64	False	fetal
+Immature Goblet Cell Colon	colon	bolero	1321	64	False	adult
+Myofibroblast Colon	colon	bolero	980	64	False	adult
+Transit-Amplifying Cell Colon	colon	bolero	3284	64	False	adult
+Cardiomyocyte Heart	heart	bolero	119890	64	False	adult
+Endocardial Cell Heart	heart	bolero	1676	64	False	adult
+Endothelial Cell Heart	heart	bolero	13418	64	False	adult
+Fibroblast Heart	heart	bolero	26565	64	False	adult
+Mesothelial Cell Heart	heart	bolero	1256	64	False	adult
+Pericyte Heart	heart	bolero	7827	64	False	adult
+Smooth Muscle Cell Heart	heart	bolero	1884	64	False	adult
+Type1 Muscle Cell Muscle	muscle	bolero	7904	64	False	adult
+Type2 Muscle Cell Muscle	muscle	bolero	5202	64	False	adult
+Zona Fasciculata Cell Adrenal	adrenal	bolero	10154	64	False	adult
+Zona Reticularis Cell Adrenal	adrenal	bolero	4390	64	False	adult
+Smooth Muscle Cell Uterus	uterus	bolero	3848	64	False	adult
+Stromal Cell Uterus	uterus	bolero	1305	64	False	adult
+Ductal Cell Pancreas	pancreas	bolero	7667	64	False	adult
+Pancreatic Acinar Cell Pancreas	pancreas	bolero	19385	64	False	adult
+Ovarian Stromal Cell Ovary	ovary	bolero	24083	64	False	adult
+Hepatocyte Liver	liver	bolero	5482	64	False	adult
+Alveolar Fibroblast Lung	lung	bolero	2016	64	False	adult
+Alveolar Type 1 Cell Lung	lung	bolero	3164	64	False	adult
+Alveolar Type2 Cell Lung	lung	bolero	5562	64	False	adult
+random cells	control	control	359294	64	False	adult
+mean of all cells	control	control	359294	64	False	adult

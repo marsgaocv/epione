@@ -1,0 +1,26 @@
+{"event": "source", "seconds": 47.139989137649536, "training_job": 57066175, "step": 1000, "alpha": 0.009072420187294483}
+{"event": "cells", "seconds": 49.09885311126709, "sizes": [200, 200, 175, 134, 200, 177, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200], "paired": 3020, "total": 3086}
+{"event": "batch_check", "seconds": 56.36960506439209, "order_or_set": 2, "sets": 1, "max_score_diff": 3.0994415283203125e-06}
+{"event": "direct_check", "seconds": 56.37648367881775, "condition": 0, "max_abs": 5.681067705154419e-08}
+{"event": "direct_check", "seconds": 56.38256812095642, "condition": 1, "max_abs": 5.583569873124361e-08}
+{"event": "direct_check", "seconds": 56.39121127128601, "condition": 21, "max_abs": 5.587935447692871e-08}
+{"event": "batch_check", "seconds": 57.26278638839722, "order_or_set": 1, "sets": 0, "max_score_diff": 2.9802322387695312e-06}
+{"event": "direct_check", "seconds": 57.269896507263184, "condition": 0, "max_abs": 5.494803190231323e-08}
+{"event": "direct_check", "seconds": 57.27588677406311, "condition": 1, "max_abs": 6.332993507385254e-08}
+{"event": "direct_check", "seconds": 57.28194069862366, "condition": 21, "max_abs": 6.05359673500061e-08}
+{"event": "progress", "seconds": 57.42575550079346, "windows": 1, "peak": 10.122682571411133}
+{"event": "progress", "seconds": 64.9553656578064, "windows": 5, "peak": 10.61784553527832}
+{"event": "progress", "seconds": 149.7828140258789, "windows": 50, "peak": 10.618387699127197}
+{"event": "progress", "seconds": 243.58440470695496, "windows": 100, "peak": 10.61867904663086}
+{"event": "progress", "seconds": 337.1928141117096, "windows": 150, "peak": 10.618730545043945}
+{"event": "progress", "seconds": 431.0834083557129, "windows": 200, "peak": 10.618730545043945}
+{"event": "progress", "seconds": 524.8672959804535, "windows": 250, "peak": 10.618756771087646}
+{"event": "progress", "seconds": 618.6115863323212, "windows": 300, "peak": 10.618756771087646}
+{"event": "progress", "seconds": 712.3916726112366, "windows": 350, "peak": 10.618756771087646}
+{"event": "progress", "seconds": 806.1542744636536, "windows": 400, "peak": 10.618756771087646}
+{"event": "progress", "seconds": 899.781430721283, "windows": 450, "peak": 10.618756771087646}
+{"event": "progress", "seconds": 993.6055195331573, "windows": 500, "peak": 10.618756771087646}
+{"event": "progress", "seconds": 1087.238466501236, "windows": 550, "peak": 10.619006633758545}
+{"event": "progress", "seconds": 1181.0003099441528, "windows": 600, "peak": 10.619006633758545}
+{"event": "progress", "seconds": 1199.7813501358032, "windows": 610, "peak": 10.619006633758545}
+{"event": "done", "seconds": 1199.8999817371368, "developmental_s": 1150.0038800239563, "peak": 10.619006633758545, "gpu_hours": 0.33330554836326176}

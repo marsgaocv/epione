@@ -1,0 +1,60 @@
+/bin/bash: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8)
+/home/groups/ebfox/marsgao/envs/aceso/lib/python3.11/site-packages/anndata/experimental/__init__.py:48: FutureWarning: Importing read_elem from `anndata.experimental` is deprecated. Import anndata.io.read_elem instead.
+  return module_get_attr_redirect(
+/home/groups/ebfox/marsgao/envs/aceso/lib/python3.11/site-packages/anndata/experimental/__init__.py:48: FutureWarning: Importing sparse_dataset from `anndata.experimental` is deprecated. Import anndata.io.sparse_dataset instead.
+  return module_get_attr_redirect(
+{"event": "setup", "seconds": 52.6688027381897, "gpu": "NVIDIA L40S", "torch": "2.6.0+cu124", "radii": [16, 32, 64, 128, 256]}
+{"event": "mask_check", "seconds": 73.27386832237244, "kb": 16, "errors": [3.0760846129851416e-05, 0.0, 0.0, 1.4765586229259497e-06, 0.0, 4.6189311433408875e-06, 5.0450366870791186e-06, 0.0, 0.0]}
+{"event": "mask_check", "seconds": 74.93681931495667, "kb": 32, "errors": [0.0, 0.0, 0.0, 4.392721621115925e-06, 2.962668440886773e-05, 4.346183413872495e-05, 1.2990578852623003e-06, 0.0, 0.0]}
+{"event": "mask_check", "seconds": 76.60246801376343, "kb": 64, "errors": [9.841463906923309e-05, 6.466609193012118e-05, 1.3895319561640918e-08, 0.00010844177450053394, 7.4795816544792615e-06, 0.00010616285726428032, 8.640607120469213e-05, 0.0, 1.0085194844577927e-05]}
+{"event": "mask_check", "seconds": 78.27432250976562, "kb": 128, "errors": [0.00019999872893095016, 0.0001821807527448982, 6.804857548559085e-05, 0.00018737935170065612, 0.00015223381342366338, 0.00015071129018906504, 0.00018842201097868383, 0.00020310457330197096, 0.0001578273222548887]}
+{"event": "mask_check", "seconds": 79.94865226745605, "kb": 256, "errors": [0.0004083729872945696, 0.00022920960327610373, 0.00026643244200386107, 0.0003566218074411154, 0.00032523873960599303, 0.00028712980565615, 0.00020000241056550294, 0.00024100627342704684, 0.0002960882557090372]}
+{"event": "standard", "seconds": 79.94997310638428, "windows": 1}
+{"event": "standard", "seconds": 161.96401500701904, "windows": 16}
+{"event": "standard", "seconds": 250.56871151924133, "windows": 32}
+{"event": "standard", "seconds": 339.3775897026062, "windows": 48}
+{"event": "standard", "seconds": 427.68212270736694, "windows": 64}
+{"event": "validation", "seconds": 429.35928225517273, "method": "Fused", "metrics": {"val_loss": 0.0003508049703668803, "val_pearson_log": 0.1587965488433838, "val_pearson_per_cell": 0.15851791203022003, "val_spec_r": 0.05898590758442879}}
+{"event": "validation", "seconds": 430.95262384414673, "method": "SSA", "metrics": {"val_loss": 0.00035081530222669244, "val_pearson_log": 0.15882855653762817, "val_pearson_per_cell": 0.1585366427898407, "val_spec_r": 0.059042856097221375}}
+{"event": "validation", "seconds": 432.5442101955414, "method": "NoGist", "metrics": {"val_loss": 0.0003510555252432823, "val_pearson_log": 0.1584291160106659, "val_pearson_per_cell": 0.15807406604290009, "val_spec_r": 0.05955589562654495}}
+{"event": "validation", "seconds": 434.13377380371094, "method": "Local", "metrics": {"val_loss": 0.0003512157127261162, "val_pearson_log": 0.1578681468963623, "val_pearson_per_cell": 0.15751990675926208, "val_spec_r": 0.05893131345510483}}
+{"event": "validation", "seconds": 435.72604513168335, "method": "R16", "metrics": {"val_loss": 0.00035167852183803916, "val_pearson_log": 0.15671461820602417, "val_pearson_per_cell": 0.1563764214515686, "val_spec_r": 0.05853257328271866}}
+{"event": "validation", "seconds": 437.3178803920746, "method": "R32", "metrics": {"val_loss": 0.00035123020643368363, "val_pearson_log": 0.15782374143600464, "val_pearson_per_cell": 0.15747226774692535, "val_spec_r": 0.05893545597791672}}
+{"event": "validation", "seconds": 438.9089848995209, "method": "R64", "metrics": {"val_loss": 0.00035095695056952536, "val_pearson_log": 0.15857675671577454, "val_pearson_per_cell": 0.15825049579143524, "val_spec_r": 0.05946725979447365}}
+{"event": "validation", "seconds": 440.499370098114, "method": "R128", "metrics": {"val_loss": 0.00035085593117401004, "val_pearson_log": 0.15854382514953613, "val_pearson_per_cell": 0.15823282301425934, "val_spec_r": 0.059406816959381104}}
+{"event": "validation", "seconds": 442.089448928833, "method": "R256", "metrics": {"val_loss": 0.00035081079113297164, "val_pearson_log": 0.15880927443504333, "val_pearson_per_cell": 0.15852029621601105, "val_spec_r": 0.05903296917676926}}
+{"event": "cells", "seconds": 444.68672585487366, "sizes": [200, 200, 175, 134, 200, 177, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200], "paired": 3020, "total": 3086}
+{"event": "progress", "seconds": 450.710679769516, "windows": 1, "peak": 10.093211650848389}
+{"event": "progress", "seconds": 474.3646562099457, "windows": 5, "peak": 10.093211650848389}
+{"event": "progress", "seconds": 740.7929940223694, "windows": 50, "peak": 10.093211650848389}
+{"event": "progress", "seconds": 1036.839677810669, "windows": 100, "peak": 10.093211650848389}
+{"event": "progress", "seconds": 1332.8439886569977, "windows": 150, "peak": 10.093211650848389}
+{"event": "progress", "seconds": 1628.9270384311676, "windows": 200, "peak": 10.093211650848389}
+{"event": "progress", "seconds": 1925.0146579742432, "windows": 250, "peak": 10.093211650848389}
+{"event": "progress", "seconds": 2221.019725561142, "windows": 300, "peak": 10.093211650848389}
+{"event": "progress", "seconds": 2517.0160603523254, "windows": 350, "peak": 10.093211650848389}
+{"event": "progress", "seconds": 2813.106790304184, "windows": 400, "peak": 10.093211650848389}
+{"event": "progress", "seconds": 3109.344117641449, "windows": 450, "peak": 10.093211650848389}
+{"event": "progress", "seconds": 3405.5609097480774, "windows": 500, "peak": 10.093211650848389}
+{"event": "progress", "seconds": 3702.0893852710724, "windows": 550, "peak": 10.093211650848389}
+{"event": "progress", "seconds": 3998.6263308525085, "windows": 600, "peak": 10.093211650848389}
+{"event": "progress", "seconds": 4057.9801955223083, "windows": 610, "peak": 10.093211650848389}
+{"event": "done", "seconds": 4058.0151686668396, "developmental_s": 3613.3210155963898, "peak": 10.093211650848389, "gpu_hours": 1.127226434018877}
+{"event": "verified", "seconds": 4059.1867275238037, "unchanged": true}
+Traceback (most recent call last):
+  File "/scratch/users/marsgao/epione_work/epione/research/ssa_aceso/slurm/../pilot/pilot20/report20.py", line 160, in <module>
+    standard()
+  File "/scratch/users/marsgao/epione_work/epione/research/ssa_aceso/slurm/../pilot/pilot20/report20.py", line 129, in standard
+    np.testing.assert_allclose(val,valid[name][key],atol=2e-6 if key!='val_loss' else 1e-9)
+  File "/home/groups/ebfox/marsgao/envs/aceso/lib/python3.11/site-packages/numpy/testing/_private/utils.py", line 1768, in assert_allclose
+    assert_array_compare(compare, actual, desired, err_msg=str(err_msg),
+  File "/home/groups/ebfox/marsgao/envs/aceso/lib/python3.11/site-packages/numpy/testing/_private/utils.py", line 983, in assert_array_compare
+    raise AssertionError(msg)
+AssertionError: 
+Not equal to tolerance rtol=1e-07, atol=2e-06
+
+Mismatched elements: 1 / 1 (100%)
+Max absolute difference among violations: 0.00011762
+Max relative difference among violations: 0.00074053
+ ACTUAL: array(0.158711)
+ DESIRED: array(0.158829)

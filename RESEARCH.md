@@ -18,7 +18,7 @@ This checkout uses [marsgaocv/research at fc804bd](https://github.com/marsgaocv/
 
 ## Reading the history
 
-The migration through P46 preserves pilot IDs and groups related subarms on their original page. Start with [the overview](dashboard/index.html). Short pilot anchors such as `#p25` work in the dashboard. Expand Pilots for the chronology. “Testing” means provisional. The records contain no scheduled work.
+The migration through P46 preserves pilot IDs and groups related subarms on their original page. On GitHub, start with the [experiment summaries](README.md#ssa-and-aceso-experiment-results). For the local dashboard, run `tools/sherlock dashboard.py` and open `dashboard/index.html`. Short pilot anchors such as `#p25` work in the dashboard. Expand Pilots for the chronology. “Testing” means provisional. The records contain no scheduled work.
 
 Historical `runs/slurm-*/run.json` files come from Sherlock accounting for identifiable allocations, including failed attempts and array tasks. Times are UTC. GPU time means allocation wall time. A completed job may be analysis only. A failed job may have written valid results. The Markdown explains exceptions. Several jobs can serve one comparison. Run counts are neither independent samples nor a full project cost.
 

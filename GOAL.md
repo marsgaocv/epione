@@ -44,7 +44,7 @@ Proposed. Resolve each question with a matched comparator, an agreed meaningful 
 
 ## Now
 
-Historical review complete through [P46](experiments/mouse/README.md#p46). Research direction and roadmap await review. No approved execution step. The review used saved records only. No compute is authorized. Stop here.
+[GitHub summaries and run records](README.md#ssa-and-aceso-experiment-results) cover the historical review through [P46](experiments/mouse/README.md#p46). Research direction and roadmap await review. No approved execution step. The review used saved records only. No compute is authorized. Stop here.
 
 **Candidate P47, design only.** Test whether the P46 signal can be predicted at unseen loci. Freeze a shared selector and a type–stage selector trained only on development loci. Withhold all target-locus ATAC from selection. Compare with C0, shuffled states and fused dense on the same independent loci using region-centered error, stage contrasts and full selection cost. Resolve locus overlap, replicate independence, effect threshold and budget before approval. Stop if the design cannot separate a deployable gain from label access.
 

@@ -31,6 +31,16 @@
 
 > ⚠️ **Version 0.0.1**: This is an early development version. Core features are still being implemented.
 
+## SSA and ACESO experiment results
+
+[Research overview](GOAL.md) · [Methods](METHODS.md) · [How to read the run records](RESEARCH.md#reading-the-history)
+
+- **Mouse ATAC, P46.** Cell-specific routing reduced centered error by 0.50% versus shared routing on replicate 2 (95% CI 0.31–0.74%). Both used replicate 1 labels at the same 64 regions. [Experiment](experiments/mouse/README.md) · [Full results](research/ssa_aceso/pilot/pilot46/results.tsv) · [Run records](experiments/mouse/runs)
+- **Long context, P26.** At 1 Mb, SSA at 6.25% density ran 9.19× faster in the attention core and 1.033× faster end to end than fused dense on one L40S. [Context and fine-tuning](experiments/context/README.md) · [Kernel comparisons](experiments/ssa_aceso/README.md)
+- **Human variant screening, P31-F.** Among 836 variants, SSA recovered 98.8% of Original ACESO’s top 84 fetal predictions and 95.2% of its adult predictions. These percentages measure agreement with the model. [Screening and routing](experiments/human/README.md) · [Comparison with GTEx measurements](experiments/variant/README.md)
+
+Earlier experiments cover [integration](experiments/integration/README.md), [mouse training](experiments/mouse_training/README.md) and [residual baselines](experiments/residual/README.md). Each experiment page explains the comparisons and links to evidence. Its `runs/` folder records individual jobs, including failed attempts.
+
 ## Installation
 
 **From source:**

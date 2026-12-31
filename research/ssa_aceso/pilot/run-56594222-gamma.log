@@ -1,0 +1,23 @@
+/bin/bash: warning: setlocale: LC_ALL: cannot change locale (C.UTF-8)
+The following modules were not unloaded:
+  (Use "module --force purge" to unload all):
+
+  1) devel   2) math
+=== provenance 2026-12-20T23:47:18-0800
+host sh04-11n10.int  job 56594222  partition gpu  cpus 6
+NVIDIA L40S, 46068 MiB, 550.163.01
+python 3.11.17 | torch 2.6.0+cu124 | cuda 12.4 | gpu NVIDIA L40S
+repo a70c82060c5b0e2e97207d6f268fb3c6a137ea55 branch research/ssa-aceso-frozen-pilot dirty-hash da39a3ee5e6b
+reference scripts: checksum ok
+site /scratch/users/marsgao/epione_work/site  folds /scratch/users/marsgao/epione_work/external/scooby_bench/mm10_folds.bed  sha256 36846599d6b84fdc
+===
+/home/groups/ebfox/marsgao/envs/aceso/lib/python3.11/site-packages/anndata/experimental/__init__.py:48: FutureWarning: Importing read_elem from `anndata.experimental` is deprecated. Import anndata.io.read_elem instead.
+  return module_get_attr_redirect(
+/home/groups/ebfox/marsgao/envs/aceso/lib/python3.11/site-packages/anndata/experimental/__init__.py:48: FutureWarning: Importing sparse_dataset from `anndata.experimental` is deprecated. Import anndata.io.sparse_dataset instead.
+  return module_get_attr_redirect(
+group {'lr': 0.0001, 'betas': (0.9, 0.999), 'eps': 1e-08, 'weight_decay': 0.01, 'amsgrad': False, 'foreach': None, 'maximize': False, 'capturable': False, 'differentiable': False, 'fused': None}
+{"step": 0, "loss": 0.00029320892645046115, "grad": [0.0, 0.0, 0.0, 0.0], "gamma_rms_grad": 0.0, "max_abs_grad": 0.0, "nz": [0, 0], "global_norm": 2.429041217055783e-07, "gamma_out_grad": 0.0, "avg": 0.0, "sd": 0.0, "quantiles": [0.0, 0.0, 0.0, 0.0, 0.0], "rounded_to_one": 1.0}
+{"step": 100, "loss": 0.00029320482281036675, "grad": [2.388557407417835e-11, 2.5203221454273006e-11, 2.014092226332309e-09, 1.0273751849254609e-09], "gamma_rms_grad": 1.3195039949998738e-13, "max_abs_grad": 1.9120165520303267e-12, "nz": [32768, 64], "global_norm": 5.225862196311937e-07, "gamma_out_grad": 1.6544036973709098e-11, "avg": 3.155168215585036e-08, "sd": 5.677521812685882e-07, "quantiles": [-1.7006636880978476e-06, -1.4379850199475186e-06, 2.2325675530510125e-08, 2.3141510610003024e-06, 2.6615794013196137e-06], "rounded_to_one": 0.1710205078125}
+{"step": 250, "loss": 0.00029317999724298716, "grad": [1.0045689974313987e-10, 8.302224185907647e-11, 6.228647375650098e-09, 4.160861433177843e-09], "gamma_rms_grad": 5.549512130213763e-13, "max_abs_grad": 6.360542734867858e-12, "nz": [32768, 64], "global_norm": 4.564638231840945e-07, "gamma_out_grad": 9.349084700849275e-11, "avg": -4.504591970544425e-07, "sd": 1.0895762898144312e-05, "quantiles": [-4.871617420576513e-05, -3.546632797224447e-05, 2.767205842246767e-08, 2.915482946264092e-05, 3.4895598219009116e-05], "rounded_to_one": 0.00783538818359375}
+{"step": 500, "loss": 0.0002931426861323416, "grad": [1.759044299110002e-10, 1.1813035272201233e-10, 8.862024003519764e-09, 6.839336208486202e-09], "gamma_rms_grad": 9.717438442455317e-13, "max_abs_grad": 1.0977222603125725e-11, "nz": [32768, 64], "global_norm": 6.591822625523491e-07, "gamma_out_grad": 1.829365131600369e-10, "avg": -5.536514322557196e-07, "sd": 3.3203956263605505e-05, "quantiles": [-0.00012984542991034687, -9.231407602783293e-05, -1.3748650644629379e-06, 9.824327571550384e-05, 0.00011449801968410611], "rounded_to_one": 0.002017974853515625}
+{"step": 1000, "loss": 0.0002931402123067528, "grad": [2.1601230526524517e-10, 1.328561566316111e-10, 1.0085985380214879e-08, 7.987232208961359e-09], "gamma_rms_grad": 1.1933106412731487e-12, "max_abs_grad": 1.3159317385769143e-11, "nz": [32768, 64], "global_norm": 4.107733388991619e-07, "gamma_out_grad": 2.3946694627241527e-10, "avg": 1.7292633856413886e-05, "sd": 8.316232560900971e-05, "quantiles": [-0.00014718659804202616, -0.00010833148553501815, 7.437282874889206e-06, 0.00033935767714865506, 0.0003945592907257378], "rounded_to_one": 0.0002288818359375}
